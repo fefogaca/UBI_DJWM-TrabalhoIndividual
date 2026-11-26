@@ -9,7 +9,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "preview:pages": "vite preview --base /UBI_DJWM-TrabalhoIndividual/",
-    "test": "node --test tests/"
+    "test": "node --test tests/",
+    "assets": "node tools/generate-assets.mjs"
   },
   "dependencies": {
     "@dimforge/rapier2d-compat": "0.21.0",
