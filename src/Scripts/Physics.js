@@ -22,7 +22,7 @@ export function createPhysicsWorld() {
 }
 
 // transforma o collider num sensor com eventos
-// o DEFAULT só pega par com corpo dinâmico e a íris é cinemática
+// o DEFAULT só pega par com corpo dinâmico e aqui tudo é cinemático
 // então o sensor fixo precisa de KINEMATIC_FIXED pra enxergar
 export function asSensor(desc) {
   return desc
@@ -31,6 +31,19 @@ export function asSensor(desc) {
     .setActiveCollisionTypes(
       RAPIER.ActiveCollisionTypes.DEFAULT | RAPIER.ActiveCollisionTypes.KINEMATIC_FIXED,
     );
+}
+
+// sensor fixo num retângulo
+export function createSensor(world, { x, y, halfWidth, halfHeight }) {
+  const body = world.createRigidBody(RAPIER.RigidBodyDesc.fixed().setTranslation(x, y));
+  const collider = world.createCollider(asSensor(RAPIER.ColliderDesc.cuboid(halfWidth, halfHeight)), body);
+  return { body, collider };
+}
+
+// sobreposição de dois retângulos
+export function boxesOverlap(a, b, margin = 0) {
+  return Math.abs(a.x - b.x) < a.halfWidth + b.halfWidth + margin
+    && Math.abs(a.y - b.y) < a.halfHeight + b.halfHeight + margin;
 }
 
 export { RAPIER };

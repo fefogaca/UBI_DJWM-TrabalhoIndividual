@@ -1,62 +1,93 @@
-// teclado vira intenção de jogo
-// o pulo vira pedido no keydown e o próximo passo consome
-// se não der pra pular na hora se perde
-const LEFT_KEYS = ['ArrowLeft', 'KeyA'];
-const RIGHT_KEYS = ['ArrowRight', 'KeyD'];
-const JUMP_KEYS = ['Space', 'ArrowUp', 'KeyW'];
-const GAME_KEYS = new Set([...LEFT_KEYS, ...RIGHT_KEYS, ...JUMP_KEYS, 'Escape', 'KeyR']);
+// teclado e toque viram intenção de jogo
+// pulo e interação viram pedido e o próximo passo consome
+// se não der pra usar se perde
+// esquerda + direita juntas se anulam
+const BINDINGS = {
+  left: ['ArrowLeft', 'KeyA'],
+  right: ['ArrowRight', 'KeyD'],
+  jump: ['Space', 'ArrowUp', 'KeyW'],
+  interact: ['KeyE'],
+  pause: ['Escape', 'KeyP'],
+  restart: ['KeyR'],
+};
+const GAME_KEYS = new Set(Object.values(BINDINGS).flat());
 
 export class Input {
-  constructor(actions = {}, target = window) {
+  constructor(actions = {}, target = globalThis.window) {
     this.actions = actions;
     this.target = target;
     this.pressed = new Set();
     this.jumpRequested = false;
+    this.interactRequested = false;
+    // teclas virtuais (toque ou piloto automático)
+    this.virtual = new Set();
+    // false quando tem menu aberto
+    this.enabled = true;
 
+    if (!target) return;
     this.handleKeyDown = (event) => this.onKeyDown(event);
     this.handleKeyUp = (event) => this.pressed.delete(event.code);
     this.handleBlur = () => this.clear();
-
     target.addEventListener('keydown', this.handleKeyDown);
     target.addEventListener('keyup', this.handleKeyUp);
     target.addEventListener('blur', this.handleBlur);
   }
 
   onKeyDown(event) {
-    if (GAME_KEYS.has(event.code)) event.preventDefault(); // evita a página rolar
+    if (!GAME_KEYS.has(event.code)) return;
+    if (BINDINGS.pause.includes(event.code)) {
+      event.preventDefault();
+      if (!event.repeat) this.actions.onPause?.();
+      return;
+    }
+    if (!this.enabled) return;
+    event.preventDefault(); // evita a página rolar com espaço e setas
     if (event.repeat) return;
-
     this.pressed.add(event.code);
-    if (JUMP_KEYS.includes(event.code)) this.jumpRequested = true;
-    if (event.code === 'Escape') this.actions.onPause?.();
-    if (event.code === 'KeyR') this.actions.onRestart?.();
+    if (BINDINGS.jump.includes(event.code)) this.jumpRequested = true;
+    if (BINDINGS.interact.includes(event.code)) this.interactRequested = true;
+    if (BINDINGS.restart.includes(event.code)) this.actions.onRestart?.();
+  }
+
+  isDown(action) {
+    return this.virtual.has(action) || BINDINGS[action].some((code) => this.pressed.has(code));
   }
 
   // direção horizontal -1 0 ou 1
   get moveX() {
-    const left = LEFT_KEYS.some((code) => this.pressed.has(code));
-    const right = RIGHT_KEYS.some((code) => this.pressed.has(code));
-    return (right ? 1 : 0) - (left ? 1 : 0);
+    return (this.isDown('right') ? 1 : 0) - (this.isDown('left') ? 1 : 0);
   }
 
-  // lê e limpa o pedido de pulo
-  consumeJump() {
-    const requested = this.jumpRequested;
-    this.jumpRequested = false;
-    return requested;
+  // aperto virtual
+  press(action) {
+    if (!this.virtual.has(action)) {
+      if (action === 'jump') this.jumpRequested = true;
+      if (action === 'interact') this.interactRequested = true;
+    }
+    this.virtual.add(action);
   }
 
-  // estado do momento pro passo
+  release(action) {
+    this.virtual.delete(action);
+  }
+
+  // estado do momento pro passo (consome os pedidos)
   sample() {
-    return { moveX: this.moveX, jump: this.consumeJump() };
+    const state = { moveX: this.moveX, jump: this.jumpRequested, interact: this.interactRequested };
+    this.jumpRequested = false;
+    this.interactRequested = false;
+    return state;
   }
 
   clear() {
     this.pressed.clear();
+    this.virtual.clear();
     this.jumpRequested = false;
+    this.interactRequested = false;
   }
 
   dispose() {
+    if (!this.target) return;
     this.target.removeEventListener('keydown', this.handleKeyDown);
     this.target.removeEventListener('keyup', this.handleKeyUp);
     this.target.removeEventListener('blur', this.handleBlur);

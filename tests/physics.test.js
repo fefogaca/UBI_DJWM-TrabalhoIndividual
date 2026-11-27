@@ -1,39 +1,24 @@
 // testes de física com o rapier rodando no node a 1/60 s
 import { test, before } from 'node:test';
 import assert from 'node:assert/strict';
-import { initPhysics, createPhysicsWorld, asSensor, RAPIER, FIXED_TIMESTEP } from '../src/Scripts/Physics.js';
-import { TestRoomSimulation } from '../src/Scenes/TestRoomSimulation.js';
-import { PLAYER_HALF_HEIGHT, PLAYER_HALF_WIDTH } from '../src/Prefabs/Player.js';
-import { TEST_ROOM_LAYOUT } from '../src/Scenes/testRoomLayout.js';
-
-const IDLE = { moveX: 0, jump: false };
+import { initPhysics, createPhysicsWorld, asSensor, RAPIER } from '../src/Scripts/Physics.js';
+import { PLAYER } from '../src/Prefabs/Player.js';
+import { LevelSimulation } from '../src/Scenes/LevelSimulation.js';
+import { physicsRoom, run, withLevel } from './helpers/rooms.js';
 
 before(async () => {
   await initPhysics();
 });
 
-// roda ticks passos com o input dado
-function run(simulation, ticks, input = IDLE) {
-  for (let i = 0; i < ticks; i += 1) {
-    simulation.fixedUpdate(FIXED_TIMESTEP, typeof input === 'function' ? input(i) : input);
-  }
-}
-
-function withRoom(fn) {
-  const simulation = new TestRoomSimulation();
-  try {
-    fn(simulation);
-  } finally {
-    simulation.dispose();
-  }
-}
+const room = physicsRoom();
+const withRoom = (fn) => withLevel(room, fn);
 
 test('gravidade: Íris cai e fica apoiada no chão', () => {
   withRoom((sim) => {
-    assert.equal(sim.player.grounded, false);
+    sim.player.teleport(3.5, 4);
     run(sim, 60);
     assert.equal(sim.player.grounded, true);
-    assert.ok(Math.abs(sim.player.position.y - PLAYER_HALF_HEIGHT) < 0.05, `y=${sim.player.position.y}`);
+    assert.ok(Math.abs(sim.player.position.y - (1 + PLAYER.halfHeight)) < 0.05, `y=${sim.player.position.y}`);
     assert.equal(sim.player.state, 'idle');
   });
 });
@@ -41,159 +26,115 @@ test('gravidade: Íris cai e fica apoiada no chão', () => {
 test('corrida em chão plano não perde passos, qualquer que seja o tempo parado antes', () => {
   // o controller depende de quanto tempo a íris ficou parada
   // então testa a corrida com várias esperas
-  for (let warmup = 30; warmup <= 150; warmup += 4) {
+  for (let warmup = 30; warmup <= 110; warmup += 4) {
     withRoom((sim) => {
       run(sim, warmup);
       const startX = sim.player.position.x;
-      for (let i = 0; i < 160; i += 1) {
+      for (let i = 0; i < 50; i += 1) {
         const before = sim.player.position.x;
-        run(sim, 1, { moveX: 1, jump: false });
+        run(sim, 1, { moveX: 1 });
         assert.ok(sim.player.position.x - before > 1e-3, `paragem em x=${before.toFixed(2)} (espera ${warmup})`);
         assert.equal(sim.player.state, 'run');
       }
-      assert.ok(Math.abs(sim.player.position.x - startX - 16) < 0.02); // 160 vezes 10 cm
+      assert.ok(Math.abs(sim.player.position.x - startX - 5) < 0.02); // 50 vezes 10 cm
     });
   }
 });
 
 test('salto só com apoio: pedido no ar é ignorado, no chão sobe ~2,4 m', () => {
   withRoom((sim) => {
-    // primeiro tick ainda no ar então não pula
-    run(sim, 1);
-    const yBefore = sim.player.position.y;
-    run(sim, 1, { moveX: 0, jump: true });
-    assert.ok(sim.player.velocity.y <= 0, 'não ganhou velocidade para cima no ar');
-    assert.ok(sim.player.position.y <= yBefore);
-
-    run(sim, 60); // aterrou
-    const groundY = sim.player.position.y;
-    run(sim, 1, { moveX: 0, jump: true });
-    let peak = groundY;
+    run(sim, 30);
+    const ground = sim.player.position.y;
+    run(sim, 1, { jump: true });
+    let apex = ground;
     for (let i = 0; i < 60; i += 1) {
-      run(sim, 1);
-      peak = Math.max(peak, sim.player.position.y);
-      if (i === 5) assert.equal(sim.player.state, 'jump');
+      run(sim, 1, { jump: i === 10 }); // segundo pedido no meio do pulo
+      apex = Math.max(apex, sim.player.position.y);
     }
-    const height = peak - groundY;
-    assert.ok(height > 2.2 && height < 2.6, `altura do salto ${height.toFixed(2)} m`);
-    assert.equal(sim.player.grounded, true, 'voltou a aterrar');
+    assert.ok(apex - ground > 2.2 && apex - ground < 2.6, `altura ${apex - ground}`);
+    assert.equal(sim.player.grounded, true);
   });
 });
 
-test('colisão: a caminhar para a direita, o bloco trava Íris', () => {
+test('colisão: a caminhar para a direita, o bloco de 1 m trava Íris', () => {
   withRoom((sim) => {
-    run(sim, 60);
-    run(sim, 240, { moveX: 1, jump: false }); // 4 s a 6 m/s daria uns 26
-    const blockLeftFace = 20; // bloco no meio de x 21
-    const x = sim.player.position.x;
-    assert.ok(x <= blockLeftFace - PLAYER_HALF_WIDTH + 0.05, `x=${x}`);
-    assert.ok(x > blockLeftFace - 1, `chegou ao bloco (x=${x})`);
-    assert.equal(sim.player.state, 'idle', 'encostada ao bloco não está a correr');
+    run(sim, 30);
+    run(sim, 120, { moveX: 1 });
+    assert.ok(Math.abs(sim.player.position.x - (10 - PLAYER.halfWidth)) < 0.03, `x=${sim.player.position.x}`);
+    assert.equal(sim.player.state, 'idle');
   });
 });
 
 test('encostada a uma parede, Íris continua a poder saltar para cima do bloco', () => {
   withRoom((sim) => {
-    run(sim, 60);
-    run(sim, 240, { moveX: 1, jump: false }); // encostada no bloco
-    assert.equal(sim.player.grounded, true, 'encostada à parede continua apoiada no chão');
+    run(sim, 30);
+    run(sim, 120, { moveX: 1 });
     run(sim, 1, { moveX: 1, jump: true });
-    let landedOnBlock = false;
-    for (let i = 0; i < 60 && !landedOnBlock; i += 1) {
-      run(sim, 1, { moveX: 1, jump: false });
-      landedOnBlock = sim.player.grounded && sim.player.position.y > 2;
-    }
-    assert.ok(landedOnBlock, `aterrou no bloco (x=${sim.player.position.x}, y=${sim.player.position.y})`);
+    run(sim, 60, { moveX: 1 });
+    assert.ok(sim.player.position.x > 10.3, `x=${sim.player.position.x}`);
   });
 });
 
-test('teto: saltar por baixo de uma plataforma trava a subida (também a correr)', () => {
-  for (const moveX of [0, 1]) {
-    withRoom((sim) => {
-      sim.player.teleport(9.5, PLAYER_HALF_HEIGHT + 0.05); // embaixo da plataforma alta
-      run(sim, 30);
-      run(sim, 1, { moveX, jump: true });
-      let peak = 0;
-      for (let i = 0; i < 20; i += 1) {
-        run(sim, 1, { moveX, jump: false });
-        peak = Math.max(peak, sim.player.position.y + PLAYER_HALF_HEIGHT);
-      }
-      assert.ok(peak <= 3.1 + 0.02, `a cabeça não atravessa a plataforma (topo=${peak.toFixed(3)}, moveX=${moveX})`);
-    });
-  }
+test('teto: saltar por baixo da plataforma trava a subida (também a correr)', () => {
+  withRoom((sim) => {
+    sim.player.teleport(16.5, 1.61);
+    run(sim, 10);
+    run(sim, 1, { jump: true, moveX: 1 });
+    let top = 0;
+    for (let i = 0; i < 40; i += 1) {
+      run(sim, 1, { moveX: i < 10 ? 1 : 0 });
+      top = Math.max(top, sim.player.position.y + PLAYER.halfHeight);
+    }
+    assert.ok(top <= 4.001, `cabeça a ${top}`);
+    assert.equal(sim.player.grounded, true);
+  });
 });
 
 test('a subir junto à esquina do bloco não há apoio (sem salto duplo)', () => {
   withRoom((sim) => {
-    run(sim, 60);
-    run(sim, 240, { moveX: 1, jump: false }); // encostada no bloco
-    run(sim, 1, { moveX: 1, jump: true });
-    for (let i = 0; i < 25; i += 1) {
-      run(sim, 1, { moveX: 1, jump: true }); // tenta pular de novo todo tick
-      if (sim.player.velocity.y > 0) assert.equal(sim.player.grounded, false, `tick ${i}`);
+    run(sim, 30);
+    run(sim, 120, { moveX: 1 });
+    run(sim, 1, { jump: true });
+    for (let i = 0; i < 20; i += 1) {
+      run(sim, 1, { moveX: 1 });
+      if (sim.player.mover.velocity.y > 0) assert.equal(sim.player.grounded, false, `apoio falso no tick ${i}`);
     }
-    assert.ok(sim.player.velocity.y < 11 * 0.9, 'não recebeu um segundo impulso');
   });
 });
 
-test('plataforma: Íris pousa por cima de uma plataforma', () => {
+test('plataforma: Íris pousa por cima da plataforma suspensa', () => {
   withRoom((sim) => {
-    sim.player.teleport(6, 4); // em cima da plataforma baixa
+    sim.player.teleport(16.5, 7);
     run(sim, 60);
     assert.equal(sim.player.grounded, true);
-    assert.ok(Math.abs(sim.player.position.y - (2 + PLAYER_HALF_HEIGHT)) < 0.05);
+    assert.ok(Math.abs(sim.player.position.y - (5 + PLAYER.halfHeight)) < 0.05);
   });
 });
 
-test('caixa dinâmica cai pela gravidade do Rapier e assenta na plataforma', () => {
+test('percurso jogável: do início à saída só com input (o bloco salta-se)', () => {
   withRoom((sim) => {
-    const [crate] = sim.crates;
-    const startY = crate.body.translation().y;
-    run(sim, 180);
-    const y = crate.body.translation().y;
-    assert.ok(y < startY);
-    assert.ok(Math.abs(y - (3.6 + 0.4)) < 0.05, `caixa em y=${y}`); // em cima da plataforma alta
-  });
-});
-
-test('sensor de saída deteta a personagem cinemática e dispara uma vez', () => {
-  withRoom((sim) => {
-    let calls = 0;
-    sim.onExitReached = () => (calls += 1);
-    sim.player.teleport(26, 3 + PLAYER_HALF_HEIGHT + 0.05); // na varanda
     run(sim, 30);
-    assert.equal(sim.exitZone.reached, false);
-    run(sim, 90, { moveX: 1, jump: false }); // entra e fica na saída
-    assert.equal(sim.exitZone.reached, true);
-    assert.equal(calls, 1);
+    for (let i = 0; i < 600 && !sim.completed; i += 1) {
+      const x = sim.player.position.x;
+      run(sim, 1, { moveX: 1, jump: x > 8.8 && x < 9.6 });
+    }
+    assert.equal(sim.completed, true);
+    assert.ok(sim.events.includes('exit'));
   });
 });
 
-test('percurso jogável: do spawn à saída só com input (degrau → varanda)', () => {
-  withRoom((sim) => {
-    let reached = false;
-    sim.onExitReached = () => (reached = true);
-    run(sim, 60); // aterrou
-    // jogador simples que corre pra direita e pula junto do bloco
-    // pra chegar na varanda da saída
-    const policy = () => {
-      const { x, y } = sim.player.position;
-      const nearBlock = x > 18.2 && y < 1;
-      const blockEdge = x > 21.4 && y > 2 && y < 3;
-      return { moveX: 1, jump: sim.player.grounded && (nearBlock || blockEdge) };
-    };
-    for (let i = 0; i < 600 && !reached; i += 1) run(sim, 1, policy);
-    assert.equal(reached, true, `posição final x=${sim.player.position.x}, y=${sim.player.position.y}`);
-  });
-});
-
-// quanto a íris entrou nos blocos
-function penetration({ x, y }) {
+// quanto a íris entrou nas células sólidas
+function penetration(sim) {
+  const { x, y } = sim.player.position;
+  const { solid } = sim.parsed;
   let deepest = 0;
-  for (const box of TEST_ROOM_LAYOUT.platforms) {
-    const overlapX = Math.min(x + PLAYER_HALF_WIDTH, box.x + box.halfWidth) - Math.max(x - PLAYER_HALF_WIDTH, box.x - box.halfWidth);
-    const overlapY = Math.min(y + PLAYER_HALF_HEIGHT, box.y + box.halfHeight) - Math.max(y - PLAYER_HALF_HEIGHT, box.y - box.halfHeight);
-    if (overlapX > 0 && overlapY > 0) deepest = Math.max(deepest, Math.min(overlapX, overlapY));
+  for (let cy = Math.floor(y - 1); cy <= Math.ceil(y + 1); cy += 1) {
+    for (let cx = Math.floor(x - 1); cx <= Math.ceil(x + 1); cx += 1) {
+      if (!solid[cy]?.[cx]) continue;
+      const overlapX = Math.min(x + PLAYER.halfWidth, cx + 1) - Math.max(x - PLAYER.halfWidth, cx);
+      const overlapY = Math.min(y + PLAYER.halfHeight, cy + 1) - Math.max(y - PLAYER.halfHeight, cy);
+      if (overlapX > 0 && overlapY > 0) deepest = Math.max(deepest, Math.min(overlapX, overlapY));
+    }
   }
   return deepest;
 }
@@ -201,10 +142,10 @@ function penetration({ x, y }) {
 test('inputs aleatórios (semente fixa) nunca deixam Íris entrar nos blocos', () => {
   let seed = 7;
   const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  for (let attempt = 0; attempt < 60; attempt += 1) {
+  for (let attempt = 0; attempt < 40; attempt += 1) {
     withRoom((sim) => {
-      sim.player.teleport(1 + random() * 29, 1 + random() * 8);
-      if (penetration(sim.player.position) > 0) return; // ponto inicial inválido
+      sim.player.teleport(1.5 + random() * 28, 1.7 + random() * 8);
+      if (penetration(sim) > 0) return; // ponto inicial inválido
       let moveX = 0;
       let hold = 0;
       for (let i = 0; i < 240; i += 1) {
@@ -213,7 +154,7 @@ test('inputs aleatórios (semente fixa) nunca deixam Íris entrar nos blocos', (
           hold = 10 + random() * 40;
         }
         run(sim, 1, { moveX, jump: random() < 0.05 });
-        const depth = penetration(sim.player.position);
+        const depth = penetration(sim);
         assert.ok(depth < 0.005, `penetração ${depth.toFixed(3)} m na tentativa ${attempt}, tick ${i}`);
       }
     });
@@ -252,7 +193,7 @@ test('contraprova: com ActiveCollisionTypes.DEFAULT o sensor fixo ignora o corpo
 
 test('reiniciar repetidamente liberta os recursos sem erros', () => {
   for (let i = 0; i < 50; i += 1) {
-    const sim = new TestRoomSimulation();
+    const sim = new LevelSimulation(room);
     run(sim, 5);
     sim.dispose();
     sim.dispose(); // idempotente

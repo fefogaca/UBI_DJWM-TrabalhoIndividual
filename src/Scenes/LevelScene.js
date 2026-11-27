@@ -1,0 +1,106 @@
+import * as THREE from 'three';
+import { LevelSimulation } from './LevelSimulation.js';
+import { Background } from '../Prefabs/Background.js';
+
+const VIEW_HEIGHT = 13; // metros visíveis na vertical
+const CAMERA_LERP = 6; // suavidade da câmera
+
+// cena da fase > desenha a simulação com câmera ortográfica
+// e transforma os eventos em som e hud
+export class LevelScene {
+  constructor(context, level, callbacks) {
+    this.context = context;
+    this.level = level;
+    this.callbacks = callbacks;
+    this.sim = new LevelSimulation(level);
+    this.scene = new THREE.Scene();
+    this.scene.background = new THREE.Color(0x0d1018);
+    this.camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 50);
+    this.camera.position.set(this.sim.player.position.x, this.sim.player.position.y + 2, 10);
+    this.finished = false;
+    this.lastRender = performance.now();
+
+    const { textures } = context;
+    this.background = new Background(this.sim.parsed.width, this.sim.parsed.height);
+    this.scene.add(this.background.createView(textures));
+    for (const entity of this.sim.entities) {
+      const view = entity.createView(textures);
+      if (view) this.scene.add(view);
+    }
+    this.echoRef = null;
+    this.resize(context.renderer.domElement.clientWidth, context.renderer.domElement.clientHeight);
+  }
+
+  enter() {
+    this.context.hud.showLevel(this.level, this.sim);
+  }
+
+  fixedUpdate(dt) {
+    if (this.finished) return;
+    const input = this.context.input.sample();
+    this.sim.fixedUpdate(dt, input);
+    for (const event of this.sim.events) this.context.audio.play(event);
+    this.syncEcho();
+
+    if (this.sim.completed) {
+      this.finished = true;
+      this.callbacks.onComplete(this.sim);
+    } else if (this.sim.defeated) {
+      this.finished = true;
+      this.callbacks.onDefeat(this.sim);
+    }
+  }
+
+  // o eco nasce e morre durante a fase então atualiza a vista
+  syncEcho() {
+    const { echo } = this.sim;
+    if (echo === this.echoRef) return;
+    if (echo) this.scene.add(echo.createView(this.context.textures));
+    this.echoRef = echo;
+  }
+
+  render() {
+    const now = performance.now();
+    const dt = Math.min((now - this.lastRender) / 1000, 0.1);
+    this.lastRender = now;
+
+    for (const entity of this.sim.entities) entity.syncView?.(dt);
+    this.sim.echo?.syncView(dt);
+    this.followCamera(dt);
+    this.background.follow(this.camera);
+    this.context.hud.update(this.sim);
+    this.context.renderer.render(this.scene, this.camera);
+  }
+
+  followCamera(dt) {
+    const { player } = this.sim;
+    const target = { x: player.position.x + player.facing * 1.5, y: player.position.y + 1.5 };
+    const k = 1 - Math.exp(-CAMERA_LERP * dt);
+    this.camera.position.x += (target.x - this.camera.position.x) * k;
+    this.camera.position.y += (target.y - this.camera.position.y) * k;
+    // não mostra fora do mapa
+    const halfW = (this.camera.right - this.camera.left) / 2;
+    const halfH = (this.camera.top - this.camera.bottom) / 2;
+    const { width, height } = this.sim.parsed;
+    this.camera.position.x = halfW * 2 >= width ? width / 2 : Math.min(Math.max(this.camera.position.x, halfW), width - halfW);
+    this.camera.position.y = halfH * 2 >= height ? height / 2 : Math.min(Math.max(this.camera.position.y, halfH), height - halfH);
+  }
+
+  resize(width, height) {
+    const aspect = width / Math.max(height, 1);
+    const halfH = VIEW_HEIGHT / 2;
+    this.camera.left = -halfH * aspect;
+    this.camera.right = halfH * aspect;
+    this.camera.top = halfH;
+    this.camera.bottom = -halfH;
+    this.camera.updateProjectionMatrix();
+  }
+
+  dispose() {
+    for (const entity of this.sim.entities) entity.dispose?.();
+    this.sim.echo?.view?.dispose();
+    this.background.dispose();
+    this.sim.dispose();
+    this.scene.clear();
+  }
+}

@@ -4,74 +4,67 @@ import { FixedStepLoop } from './Scripts/FixedStepLoop.js';
 import { Input } from './Scripts/Input.js';
 import { Hud } from './Scripts/Hud.js';
 import { SceneManager } from './Scripts/SceneManager.js';
-import { TestRoomScene } from './Scenes/TestRoomScene.js';
+import { Storage } from './Scripts/Storage.js';
+import { AudioFx } from './Scripts/AudioFx.js';
+import { loadTextures } from './Scripts/Assets.js';
+import { Game, MenuBackdrop } from './Scenes/Game.js';
 
-// começo > carrega o wasm do rapier cria o renderer e abre a sala de teste
-// o loop separa a física do render
+// começo > carrega o wasm do rapier e as texturas e abre o menu
+// o loop separa a física (1/60 s) do render
 async function boot() {
-  const loading = document.getElementById('loading');
-  await initPhysics();
+  const [, textures] = await Promise.all([initPhysics(), loadTextures()]);
 
   const container = document.getElementById('game');
   const renderer = new THREE.WebGLRenderer({ antialias: false });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.setSize(container.clientWidth, container.clientHeight);
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
   container.appendChild(renderer.domElement);
 
+  const storage = new Storage();
+  const audio = new AudioFx(storage);
   const hud = new Hud();
   const loop = new FixedStepLoop({ step: FIXED_TIMESTEP, maxFrameDelta: 0.25, maxStepsPerFrame: 5 });
-  let paused = false;
-  let lastTime = performance.now();
-
-  const setPaused = (value) => {
-    paused = value;
-    hud.setPaused(paused);
-    input.clear();
-    // voltando da pausa o tempo parado não conta
-    loop.reset();
-    lastTime = performance.now();
-  };
+  let game = null;
 
   const input = new Input({
-    onPause: () => setPaused(!paused),
-    onRestart: () => {
-      if (paused) return;
-      scenes.restart();
-      loop.reset();
-    },
+    onPause: () => game?.onPauseKey(),
+    onRestart: () => game?.onRestartKey(),
   });
 
-  const scenes = new SceneManager({ renderer, input, hud });
-  scenes.change((context) => new TestRoomScene(context));
+  const scenes = new SceneManager({ renderer, input, hud, audio, textures });
+  game = new Game({ scenes, input, hud, audio, storage, loop });
+  scenes.change((context) => new MenuBackdrop(context));
+  game.show('menu');
 
-  // só no npm run dev > acesso ao estado pelo console
-  if (import.meta.env.DEV) window.__fabrica = { scenes, loop };
+  // só no npm run dev > acesso ao estado pra testar no browser
+  if (import.meta.env.DEV) window.__fabrica = { game, scenes, loop, input };
 
   window.addEventListener('resize', () => {
     renderer.setSize(container.clientWidth, container.clientHeight);
     scenes.resize(container.clientWidth, container.clientHeight);
   });
 
-  // voltou pra aba então joga fora o tempo que ficou escondido
+  // aba escondida pausa e joga fora o tempo que ficou fora
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden) {
-      loop.reset();
-      lastTime = performance.now();
-    }
+    if (document.hidden) game.pause();
+    loop.reset();
+    lastTime = performance.now();
   });
 
-  hud.show();
-  loading.hidden = true;
+  document.getElementById('loading').hidden = true;
 
+  let lastTime = performance.now();
   renderer.setAnimationLoop((now) => {
     const frameDelta = (now - lastTime) / 1000;
     lastTime = now;
-    if (!paused) loop.advance(frameDelta, (dt) => scenes.fixedUpdate(dt));
+    if (game.state === 'playing' || game.state === 'menu') loop.advance(frameDelta, (dt) => scenes.fixedUpdate(dt));
+    else loop.reset();
     scenes.render(loop.alpha);
   });
 }
 
 boot().catch((error) => {
-  document.getElementById('loading-text').textContent = 'Não foi possível iniciar o jogo.';
+  document.getElementById('loading-text').textContent = 'Não foi possível iniciar o jogo. Experimenta recarregar a página.';
   console.error(error);
 });

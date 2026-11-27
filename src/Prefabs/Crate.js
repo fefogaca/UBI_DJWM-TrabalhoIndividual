@@ -1,33 +1,48 @@
-import * as THREE from 'three';
-import { RAPIER } from '../Scripts/Physics.js';
+import { KinematicMover } from '../Scripts/KinematicMover.js';
+import { SpriteView } from '../Animation/SpriteView.js';
 
-// caixa dinâmica que cai com a gravidade do rapier
-// dá pra empurrar e subir em cima
+export const CRATE_HALF = 0.45;
+
+// caixa de carga
+// cai aperta placa e vira degrau
+// só mexe quando a íris agarra
 export class Crate {
-  constructor(world, { x, y, halfSize = 0.4 }) {
-    this.body = world.createRigidBody(
-      RAPIER.RigidBodyDesc.dynamic().setTranslation(x, y).setLinearDamping(0.5),
-    );
-    this.collider = world.createCollider(
-      RAPIER.ColliderDesc.cuboid(halfSize, halfSize).setDensity(2).setFriction(0.9),
-      this.body,
-    );
+  constructor(world, spawn) {
+    this.spawn = { ...spawn };
+    this.mover = new KinematicMover(world, { x: spawn.x, y: spawn.y, halfWidth: CRATE_HALF, halfHeight: CRATE_HALF });
+  }
 
-    this.object3D = new THREE.Mesh(
-      new THREE.PlaneGeometry(halfSize * 2, halfSize * 2),
-      new THREE.MeshBasicMaterial({ color: 0xb07a3c }),
-    );
-    this.syncView();
+  get position() { return this.mover.position; }
+  get box() { return this.mover.box; }
+  get handle() { return this.mover.handle; }
+  get collider() { return this.mover.collider; }
+  get grounded() { return this.mover.grounded; }
+  get bottom() { return this.mover.bottom; }
+  get top() { return this.mover.position.y + CRATE_HALF; }
+
+  fixedUpdate(dt, { gravity, dx = 0, predicate, carry }) {
+    const velocity = this.mover.velocity;
+    velocity.y = Math.max(velocity.y + gravity * dt, -20);
+    const result = this.mover.move(dx, velocity.y * dt, { predicate, carry });
+    if (this.mover.grounded && velocity.y < 0) velocity.y = 0;
+    return result;
+  }
+
+  respawn() {
+    this.mover.teleport(this.spawn.x, this.spawn.y);
+  }
+
+  createView(textures) {
+    this.view = new SpriteView(textures, 'props', { frame: 'crate', z: 0.3 });
+    return this.view.mesh;
   }
 
   syncView() {
-    const { x, y } = this.body.translation();
-    this.object3D.position.set(x, y, 0.1);
-    this.object3D.rotation.z = this.body.rotation();
+    const { x, y } = this.position;
+    this.view.setPosition(x, y + 0.03);
   }
 
   dispose() {
-    this.object3D.geometry.dispose();
-    this.object3D.material.dispose();
+    this.view?.dispose();
   }
 }

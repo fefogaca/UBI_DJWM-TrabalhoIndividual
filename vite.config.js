@@ -5,6 +5,6 @@ export default defineConfig({
   base: './',
   build: {
     // o rapier compat embute o wasm então o aviso de chunk grande é normal
-    chunkSizeWarningLimit: 4000,
+    chunkSizeWarningLimit: 4500,
   },
 });

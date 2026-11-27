@@ -2,30 +2,185 @@
 <html lang="pt-PT">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="A Fábrica dos Ecos: jogo de plataformas e puzzles em 2D, feito com Three.js e Rapier." />
     <title>A Fábrica dos Ecos</title>
-    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="icon" type="image/png" href="./favicon.png" />
     <link rel="stylesheet" href="./src/style.css" />
   </head>
   <body>
-    <div id="game"></div>
+    <div id="game" aria-hidden="true"></div>
 
+    <!-- hud -->
     <div id="hud" hidden>
-      <div class="hud-title">Sala de teste</div>
-      <div id="hud-exit" data-reached="false">Saída: por alcançar</div>
-      <div id="hud-state" class="hud-small">Estado: —</div>
-      <div class="hud-small">←/→ ou A/D mover · Espaço saltar · Esc pausa · R reiniciar</div>
+      <div class="hud-top">
+        <div class="hud-energy" id="hud-energy" aria-label="Energia"></div>
+        <div class="hud-level">
+          <span id="hud-level-number">Fase 1</span>
+          <strong id="hud-level-name">Oficina de Carga</strong>
+        </div>
+        <div class="hud-echo" id="hud-echo" data-mode="unavailable">
+          <span class="echo-dot"></span><span id="hud-echo-text">Eco</span>
+        </div>
+      </div>
+      <div class="hud-objective"><span class="tag">Objetivo</span> <span id="hud-objective"></span></div>
+      <div class="hud-sign" id="hud-sign" hidden></div>
+      <div class="hud-prompt" id="hud-prompt" hidden></div>
     </div>
 
-    <div id="pause" class="overlay" hidden>
+    <!-- controles de toque (só em tela de toque) -->
+    <div id="touch" hidden>
+      <div class="touch-group">
+        <button type="button" data-action="left" aria-label="Esquerda">◀</button>
+        <button type="button" data-action="right" aria-label="Direita">▶</button>
+      </div>
+      <div class="touch-group">
+        <button type="button" data-action="interact" aria-label="Interagir">E</button>
+        <button type="button" data-action="jump" aria-label="Saltar">▲</button>
+      </div>
+      <button type="button" class="touch-pause" data-action="pause" aria-label="Pausa">❚❚</button>
+    </div>
+
+    <!-- menu principal -->
+    <section id="menu" class="screen" hidden>
+      <div class="menu-card">
+        <img id="menu-logo" class="logo" alt="A Fábrica dos Ecos" width="512" height="176" />
+        <p class="tagline">Íris tem de pôr a fábrica a trabalhar outra vez. Os terminais gravam ecos dos teus movimentos, e são esses ecos que mantêm os circuitos ligados.</p>
+        <nav class="menu-buttons" aria-label="Menu principal">
+          <button type="button" data-action="play" class="primary">Jogar</button>
+          <button type="button" data-action="levels">Escolher fase</button>
+          <button type="button" data-action="howto">Como jogar</button>
+          <button type="button" data-action="credits">Créditos</button>
+        </nav>
+        <div class="sound-row">
+          <button type="button" data-action="mute" class="small" aria-pressed="false">Som: ligado</button>
+          <label class="volume">Volume <input type="range" min="0" max="100" step="5" data-role="volume" /></label>
+        </div>
+      </div>
+    </section>
+
+    <!-- escolher fase -->
+    <section id="levels" class="screen" hidden>
+      <div class="panel wide">
+        <h2>Escolher fase</h2>
+        <div class="level-list" id="level-list"></div>
+        <button type="button" data-action="back" class="small">Voltar</button>
+      </div>
+    </section>
+
+    <!-- como jogar -->
+    <section id="howto" class="screen" hidden>
+      <div class="panel wide">
+        <h2>Como jogar</h2>
+        <div class="howto-grid">
+          <div><kbd>A</kbd><kbd>D</kbd> ou <kbd>←</kbd><kbd>→</kbd></div><div>Andar</div>
+          <div><kbd>Espaço</kbd> <kbd>W</kbd> <kbd>↑</kbd></div><div>Saltar (só com os pés no chão)</div>
+          <div><kbd>E</kbd></div><div>Agarrar ou largar caixas, gravar Eco no terminal, repor caixas</div>
+          <div><kbd>Esc</kbd> <kbd>P</kbd></div><div>Pausa</div>
+          <div><kbd>R</kbd></div><div>Recomeçar a fase</div>
+        </div>
+        <h3>Regras</h3>
+        <ul class="rules">
+          <li>Chega à saída de cada fase. A luz por cima das portas diz se estão abertas (verde) ou fechadas (vermelho).</li>
+          <li>As placas só funcionam enquanto tiverem peso: Íris, uma caixa ou o Eco.</li>
+          <li>No terminal, <kbd>E</kbd> começa a gravar (até 8 s). <kbd>E</kbd> outra vez termina. Íris volta ao terminal e o Eco repete o que fizeste e fica onde parou.</li>
+          <li>Tens 5 de energia por fase. Choques e o guardião tiram 1 e voltas ao último ponto seguro. Sem energia, perdes a fase.</li>
+          <li>Caixa presa? Usa o repositor (<kbd>E</kbd>) para a devolver ao início.</li>
+        </ul>
+        <button type="button" data-action="back" class="small">Voltar</button>
+      </div>
+    </section>
+
+    <!-- créditos -->
+    <section id="credits" class="screen" hidden>
+      <div class="panel wide">
+        <h2>Créditos</h2>
+        <dl class="credits">
+          <dt>Desenvolvimento, arte e som</dt><dd>Felipe Dourado · n.º 53394 · felipe.dourado@ubi.pt</dd>
+          <dt>Unidade curricular</dt><dd>Desenvolvimento de Jogos Web e Móveis</dd>
+          <dt>Curso</dt><dd>Informática Web, Móvel e na Nuvem · Universidade da Beira Interior</dd>
+          <dt>Docente</dt><dd>Nuno Filipe Alexandre Carapito (nuno.carapito@ubi.pt)</dd>
+          <dt>Ano letivo</dt><dd>2026/2027</dd>
+          <dt>Tecnologia</dt><dd>Three.js (MIT), Rapier 2D (Apache-2.0), Vite (MIT)</dd>
+          <dt>Recursos</dt><dd>Sprites, cenários e sons originais, gerados por código neste projeto.</dd>
+        </dl>
+        <button type="button" data-action="back" class="small">Voltar</button>
+      </div>
+    </section>
+
+    <!-- pausa -->
+    <section id="pause" class="screen dim" hidden>
       <div class="panel">
         <h2>Pausa</h2>
-        <p>Esc para continuar</p>
+        <nav class="menu-buttons" aria-label="Pausa">
+          <button type="button" data-action="resume" class="primary">Continuar</button>
+          <button type="button" data-action="restart">Recomeçar fase</button>
+          <button type="button" data-action="howto">Como jogar</button>
+          <button type="button" data-action="menu">Menu principal</button>
+        </nav>
+        <div class="sound-row">
+          <button type="button" data-action="mute" class="small" aria-pressed="false">Som: ligado</button>
+          <label class="volume">Volume <input type="range" min="0" max="100" step="5" data-role="volume" /></label>
+        </div>
       </div>
+    </section>
+
+    <!-- fase concluída -->
+    <section id="complete" class="screen dim" hidden>
+      <div class="panel">
+        <p class="eyebrow">Fase concluída</p>
+        <h2 id="complete-name">Oficina de Carga</h2>
+        <dl class="stats">
+          <dt>Tempo</dt><dd id="complete-time">0:00</dd>
+          <dt>Energia</dt><dd id="complete-energy">5/5</dd>
+          <dt>Melhor tempo</dt><dd id="complete-best">—</dd>
+        </dl>
+        <nav class="menu-buttons">
+          <button type="button" data-action="next" class="primary">Fase seguinte</button>
+          <button type="button" data-action="restart">Jogar outra vez</button>
+          <button type="button" data-action="menu">Menu principal</button>
+        </nav>
+      </div>
+    </section>
+
+    <!-- vitória -->
+    <section id="victory" class="screen dim" hidden>
+      <div class="panel">
+        <p class="eyebrow">Vitória</p>
+        <h2>A fábrica voltou a trabalhar</h2>
+        <p>O guardião está desligado e as três secções têm energia outra vez. Os ecos de Íris continuam a segurar os circuitos.</p>
+        <dl class="stats">
+          <dt>Tempo total</dt><dd id="victory-time">0:00</dd>
+        </dl>
+        <nav class="menu-buttons">
+          <button type="button" data-action="credits" class="primary">Ver créditos</button>
+          <button type="button" data-action="menu">Menu principal</button>
+        </nav>
+      </div>
+    </section>
+
+    <!-- derrota -->
+    <section id="defeat" class="screen dim" hidden>
+      <div class="panel">
+        <p class="eyebrow danger">Sem energia</p>
+        <h2>Íris ficou sem energia</h2>
+        <p>Os choques e o guardião gastaram a energia toda. A fase recomeça do início.</p>
+        <nav class="menu-buttons">
+          <button type="button" data-action="restart" class="primary">Tentar outra vez</button>
+          <button type="button" data-action="menu">Menu principal</button>
+        </nav>
+      </div>
+    </section>
+
+    <!-- cartão de entrada da fase -->
+    <div id="intro" class="intro" hidden>
+      <p class="eyebrow" id="intro-number">Fase 1</p>
+      <h2 id="intro-name">Oficina de Carga</h2>
+      <p id="intro-text"></p>
     </div>
 
-    <div id="loading" class="overlay">
-      <div class="panel"><p id="loading-text">A carregar a física…</p></div>
+    <div id="loading" class="screen">
+      <div class="panel"><p id="loading-text">A carregar a fábrica…</p></div>
     </div>
 
     <script type="module" src="./src/main.js"></script>
