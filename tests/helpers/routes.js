@@ -31,4 +31,32 @@ export function routeOficina(bot) {
   bot.finish();
 }
 
-export const ROUTES = { oficina: routeOficina };
+export function routeLinha(bot) {
+  bot.wait(10).walkTo(8.5);
+  // a > eco segura a placa da porta
+  bot.record((b) => b.walkTo(12.5));
+  bot.waitUntil((s) => s.doors[0].open, 300, 'porta A').walkTo(25.5);
+  // b > grava uma espera pro eco só pisar com a íris no elevador
+  bot.record((b) => b.wait(150).walkTo(29.5));
+  bot.walkTo(35.5).waitUntil((s) => s.lifts[0].progress === 1, 600, 'elevador B');
+  // c > caixa na placa longe e eco na perto
+  bot.walkTo(43.5).jumpTo(49).approachCrate(0).grab().moveCrateTo(62.5).release();
+  bot.walkTo(54.5).record((b) => b.walkTo(58.5));
+  bot.waitUntil((s) => s.doors[1].open, 300, 'porta C').walkTo(61.3).jumpTo(64).walkTo(72.5);
+  // d > plataformas desencontradas
+  bot.waitUntil((s) => s.lifts[1].progress === 0 && s.lifts[1].wait > 0, 900, 'plataforma 1').walkTo(74.5);
+  bot.waitUntil((s) => s.lifts[1].progress === 1, 900, 'fim da plataforma 1');
+  bot.waitUntil((s) => s.lifts[2].progress === 0, 900, 'plataforma 2').jumpTo(84.5);
+  bot.waitUntil((s) => s.lifts[2].progress === 1, 900, 'fim da plataforma 2').jumpTo(94.5);
+  // e > caixa segura a porta e o eco com espera leva o elevador
+  bot.approachCrate(1).grab().moveCrateTo(103.5).release();
+  bot.waitUntil((s) => s.doors[2].open, 300, 'porta E').jumpTo(105).walkTo(112.5);
+  bot.record((b) => b.wait(150).walkTo(116.5));
+  bot.walkTo(122.5).waitUntil((s) => s.lifts[3].progress === 1, 600, 'elevador E');
+  // f > eco pulando pro pedestal
+  bot.walkTo(129.5).record((b) => b.walkTo(132.4).jumpTo(135.6).jumpTo(137.9));
+  bot.waitUntil((s) => s.doors[3].open, 400, 'porta F');
+  bot.walkTo(132.4).jumpTo(135.6).walkTo(136.3).jumpTo(140).finish();
+}
+
+export const ROUTES = { oficina: routeOficina, linha: routeLinha };

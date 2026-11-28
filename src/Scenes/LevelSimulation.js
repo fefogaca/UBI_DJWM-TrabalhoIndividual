@@ -77,6 +77,9 @@ export class LevelSimulation {
 
     // ordem fixa da esquerda pra direita pro hud e pros testes
     this.crates.sort((a, b) => a.spawn.x - b.spawn.x);
+    for (const list of [this.doors, this.lifts, this.coils, this.relays, this.terminals, this.checkpoints]) {
+      list.sort((a, b) => (a.x ?? a.start.x) - (b.x ?? b.start.x));
+    }
 
     // cada repositor fica com a caixa mais perto
     this.dispensers.forEach((dispenser) => {
@@ -247,17 +250,15 @@ export class LevelSimulation {
       this.startRecording(terminal);
       return;
     }
-    const dispenser = this.nearDispenser();
-    if (dispenser) {
-      this.resetCrate(dispenser.crate);
-      return;
-    }
     const crate = this.grabbableCrate();
     if (crate) {
       this.player.grab = { crate, side: Math.sign(crate.position.x - this.player.position.x) || 1 };
       this.player.facing = this.player.grab.side;
       this.events.push('grab');
+      return;
     }
+    const dispenser = this.nearDispenser();
+    if (dispenser) this.resetCrate(dispenser.crate);
   }
 
   nearTerminal() {
@@ -470,8 +471,8 @@ export class LevelSimulation {
     if (this.recorder.recording) return 'E · terminar a gravação';
     if (this.player.grab) return 'E · largar a caixa';
     if (this.nearTerminal()) return this.echo ? 'E · gravar um novo Eco' : 'E · gravar Eco';
-    if (this.nearDispenser()) return 'E · repor a caixa';
     if (this.grabbableCrate()) return 'E · agarrar a caixa';
+    if (this.nearDispenser()) return 'E · repor a caixa';
     return null;
   }
 
