@@ -7,9 +7,9 @@ import { SpriteView } from '../Animation/SpriteView.js';
 export const GUARDIAN = {
   halfWidth: 0.7,
   halfHeight: 0.8,
-  patrolSpeed: 1.8,
+  patrolSpeed: 1.5,
   chargeSpeed: 9,
-  vision: 9, // alcance da visão (m)
+  vision: 12, // alcance da visão (m)
   alertTicks: 45, // aviso antes de investir
   stunTicks: 150, // tempo atordoado depois de bater
   recoverTicks: 40,
@@ -43,10 +43,11 @@ export class Guardian {
     return this.state === 'patrol' || this.state === 'alert' || this.state === 'charge';
   }
 
-  // raycast horizontal na altura do peito pra achar alvo
+  // raycast horizontal pra achar alvo na frente
   look(targets) {
     const { x, y } = this.position;
-    this.ray.origin = { x: x + this.facing * (GUARDIAN.halfWidth + 0.05), y: y + 0.2 };
+    // na altura da caixa pra caixa tapar a visão
+    this.ray.origin = { x: x + this.facing * (GUARDIAN.halfWidth + 0.05), y: y - 0.25 };
     this.ray.dir = { x: this.facing, y: 0 };
     const hit = this.world.castRay(
       this.ray, GUARDIAN.vision, true,

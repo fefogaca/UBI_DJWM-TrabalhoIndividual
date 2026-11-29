@@ -75,6 +75,11 @@ export class LevelSimulation {
       else if (/[0-9]/.test(ch)) this.addDevice(level.devices?.[ch], x, y);
     }
 
+    // caixas extras tipo as que já começam em cima de placa
+    for (const [x, y] of level.crates ?? []) {
+      this.crates.push(new Crate(this.world, { x: x + 0.5, y: y + CRATE_HALF + 0.01 }));
+    }
+
     // ordem fixa da esquerda pra direita pro hud e pros testes
     this.crates.sort((a, b) => a.spawn.x - b.spawn.x);
     for (const list of [this.doors, this.lifts, this.coils, this.relays, this.terminals, this.checkpoints]) {
@@ -118,8 +123,9 @@ export class LevelSimulation {
 
   // ---- sinais ----
 
-  // sinal é uma placa (letra) ou guardian
+  // sinal é uma placa (letra) ou guardian ou !x que é o contrário de x
   signal(id) {
+    if (id.startsWith('!')) return !this.signal(id.slice(1)); // invertido > placa vazia
     if (id === 'guardian') return this.guardian?.state === 'off';
     return this.plates.get(id)?.pressed ?? false;
   }
@@ -173,6 +179,15 @@ export class LevelSimulation {
   // filtro dos character controllers que ignora eco guardião e exclude
   solidFilter(...exclude) {
     const skip = new Set([...this.ghosts, ...exclude.filter((h) => h !== undefined)]);
+    return this.filterSkipping(skip);
+  }
+
+  // pras caixas o guardião é sólido (elas seguram a investida)
+  crateFilter(...exclude) {
+    return this.filterSkipping(new Set(exclude.filter((h) => h !== undefined)));
+  }
+
+  filterSkipping(skip) {
     if (this.echo) skip.add(this.echo.handle);
     return (collider) => !skip.has(collider.handle);
   }
@@ -205,7 +220,7 @@ export class LevelSimulation {
     for (const crate of loose) {
       crate.fixedUpdate(dt, {
         gravity,
-        predicate: this.solidFilter(crate.handle),
+        predicate: this.crateFilter(crate.handle),
         carry: this.carryFor(crate, [...this.lifts, ...this.crates]),
       });
     }
@@ -219,7 +234,7 @@ export class LevelSimulation {
       // empurrando > a caixa vai na frente e a íris acompanha
       // puxando > a íris vai na frente e a caixa segue
       const desired = input.moveX * PLAYER.pushSpeed * dt;
-      const crateFilter = this.solidFilter(grab.crate.handle, player.handle);
+      const crateFilter = this.crateFilter(grab.crate.handle, player.handle);
       if (input.moveX !== 0 && Math.sign(input.moveX) === grab.side) {
         const { dx } = grab.crate.fixedUpdate(dt, { gravity, dx: desired, predicate: crateFilter });
         player.fixedUpdate(dt, input, { gravity, predicate: playerFilter, forcedDx: dx });

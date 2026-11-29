@@ -62,7 +62,7 @@ map.fill(141, 14, 3, 1);
 map.put(142, 11, '7');
 map.put(145, 11, 'X');
 
-export const level2 = {
+export const linha = {
   id: 'linha',
   number: 2,
   name: 'Linha de Montagem',

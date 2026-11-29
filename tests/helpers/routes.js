@@ -59,4 +59,25 @@ export function routeLinha(bot) {
   bot.walkTo(132.4).jumpTo(135.6).walkTo(136.3).jumpTo(140).finish();
 }
 
-export const ROUTES = { oficina: routeOficina, linha: routeLinha };
+export function routeTorre(bot) {
+  bot.wait(10).walkTo(8.3).jumpTo(10.5).jumpTo(14.5).jumpTo(18.5);
+  bot.walkTo(21.4).jumpTo(26.5);
+  // porta chata > puxa a caixa da placa e pula a placa
+  bot.approachCrate(0).grab().moveCrateTo(29.2).release();
+  bot.jumpTo(32.3).waitUntil((s) => s.doors[0].open, 200, 'porta teimosa');
+  bot.walkTo(35.5).jumpTo(37).jumpTo(41.5);
+  // eco no poleiro e caixa na placa do chão
+  bot.walkTo(43.5).record((b) => b.walkTo(44.6).jumpTo(47.5));
+  bot.walkTo(44.6).walkTo(50.5).approachCrate(1).grab().moveCrateTo(58.5).release();
+  // espera ele vir da direita e puxa a investida pela bobina
+  bot.waitUntil((s) => s.guardian.facing < 0 && s.guardian.position.x > 80, 1800, 'guardião à direita');
+  bot.jumpTo(61.5).waitUntil((s) => s.guardian.state === 'off', 1800, 'guardião desligado');
+  // subida final
+  bot.walkTo(93.3).jumpTo(94.8).jumpTo(98.5).walkTo(100.5);
+  bot.waitUntil((s) => s.lifts[0].progress === 0 && s.lifts[0].wait > 0, 900, 'plataforma');
+  bot.walkTo(102.5).waitUntil((s) => s.lifts[0].progress === 1, 900, 'fim da plataforma').jumpTo(111.8);
+  bot.waitUntil((s) => s.lifts[1].progress === 0 && s.lifts[1].wait > 0, 900, 'elevador');
+  bot.walkTo(115).waitUntil((s) => s.lifts[1].progress === 1, 900, 'topo').jumpTo(118.5).finish();
+}
+
+export const ROUTES = { oficina: routeOficina, linha: routeLinha, torre: routeTorre };

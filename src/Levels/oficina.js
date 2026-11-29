@@ -62,7 +62,7 @@ map.fill(158, 10, 2, 1);
 map.fill(162, 9, 2, 1);
 map.put(169, 8, 'X');
 
-export const level1 = {
+export const oficina = {
   id: 'oficina',
   number: 1,
   name: 'Oficina de Carga',
