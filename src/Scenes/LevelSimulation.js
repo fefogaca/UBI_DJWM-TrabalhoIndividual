@@ -236,13 +236,17 @@ export class LevelSimulation {
       const desired = input.moveX * PLAYER.pushSpeed * dt;
       const crateFilter = this.crateFilter(grab.crate.handle, player.handle);
       if (input.moveX !== 0 && Math.sign(input.moveX) === grab.side) {
-        const { dx } = grab.crate.fixedUpdate(dt, { gravity, dx: desired, predicate: crateFilter });
-        player.fixedUpdate(dt, input, { gravity, predicate: playerFilter, forcedDx: dx });
+        grab.crate.fixedUpdate(dt, { gravity, dx: desired, predicate: crateFilter });
+        // a íris mantém a distância de quando agarrou
+        const followDx = grab.crate.mover.body.nextTranslation().x - grab.offset - player.position.x;
+        player.fixedUpdate(dt, input, { gravity, predicate: playerFilter, forcedDx: followDx });
       } else {
         const { dx } = player.fixedUpdate(dt, input, { gravity, predicate: playerFilter, carry });
         grab.crate.fixedUpdate(dt, { gravity, dx, predicate: crateFilter });
       }
-      if (!this.grabStillValid(grab)) this.release();
+      // tolera uns passos inválidos (degrauzinho na passagem do elevador)
+      grab.invalidTicks = this.grabStillValid(grab) ? 0 : (grab.invalidTicks ?? 0) + 1;
+      if (grab.invalidTicks > 6) this.release();
     }
 
     if (player.justJumped) this.events.push('jump');
@@ -267,7 +271,11 @@ export class LevelSimulation {
     }
     const crate = this.grabbableCrate();
     if (crate) {
-      this.player.grab = { crate, side: Math.sign(crate.position.x - this.player.position.x) || 1 };
+      this.player.grab = {
+        crate,
+        side: Math.sign(crate.position.x - this.player.position.x) || 1,
+        offset: crate.position.x - this.player.position.x,
+      };
       this.player.facing = this.player.grab.side;
       this.events.push('grab');
       return;

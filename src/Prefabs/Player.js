@@ -55,7 +55,7 @@ export class Player {
 
     const desiredX = context.forcedDx ?? velocity.x * dt;
     const desiredY = velocity.y * dt;
-    const { dx, dy } = this.mover.move(desiredX, desiredY, context);
+    const { dx, dy } = this.mover.move(desiredX, desiredY, { ...context, skin: context.forcedDx === undefined });
 
     if (this.mover.grounded && velocity.y < 0) velocity.y = 0;
     // subindo mas bateu no teto então começa a cair

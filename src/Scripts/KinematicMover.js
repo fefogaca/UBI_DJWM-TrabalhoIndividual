@@ -1,6 +1,7 @@
 import { RAPIER } from './Physics.js';
 
 const CONTROLLER_OFFSET = 0.01; // folga do character controller
+const HOVER = 0.003;
 const SKIN = 0.004; // recuo extra quando trava na horizontal
 
 // corpo cinemático movido pelo character controller do rapier
@@ -44,18 +45,19 @@ export class KinematicMover {
 
   // move o corpo nesse passo
   // predicate diz o que é obstáculo e carry é o empurrão da plataforma
-  move(desiredX, desiredY, { predicate, carry } = {}) {
+  move(desiredX, desiredY, { predicate, carry, skin = true } = {}) {
     const position = this.body.translation();
 
     this.collider.setTranslation(position);
     const dy = this.axis(0, desiredY, predicate);
     this.grounded = desiredY <= 0 && this.controller.computedGrounded();
 
-    this.collider.setTranslation({ x: position.x, y: position.y + dy });
+    // o horizontal é calculado 3 mm acima senão travava deslizando em cima do elevador
+    this.collider.setTranslation({ x: position.x, y: position.y + dy + HOVER });
     let dx = desiredX !== 0 ? this.axis(desiredX, 0, predicate) : 0;
     // travou na horizontal então fica com uma folga maior
     // senão o próximo passo vertical via a parede e cortava o pulo
-    if (desiredX !== 0 && Math.abs(dx) < Math.abs(desiredX) - 1e-6) dx -= Math.sign(desiredX) * SKIN;
+    if (skin && desiredX !== 0 && Math.abs(dx) < Math.abs(desiredX) - 1e-6) dx -= Math.sign(desiredX) * SKIN;
     // atualiza o collider porque até o world.step() os outros veem a posição velha
     this.collider.setTranslation(position);
 
