@@ -33,6 +33,9 @@ export class Echo {
 
   update() {
     const frame = this.playback.advance();
+    // o rapier adormece corpo parado e o collider para de seguir
+    // então acorda sempre por garantia
+    this.body.wakeUp();
     this.body.setNextKinematicTranslation({ x: frame.x, y: frame.y });
     this.facing = frame.facing;
     if (this.playback.finished) this.state = this.onPlate ? 'hold' : 'idle';

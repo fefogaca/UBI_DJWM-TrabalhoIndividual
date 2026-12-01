@@ -112,4 +112,19 @@ export function routeArmazem(bot) {
   bot.walkTo(120.5).jumpTo(123.8).jumpTo(127.4).jumpTo(130.3).finish();
 }
 
-export const ROUTES = { oficina: routeOficina, linha: routeLinha, armazem: routeArmazem, torre: routeTorre };
+export function routeNucleo(bot) {
+  // a > fechadura com a caixa saindo de c pra a e o eco segurando b
+  bot.wait(10).approachCrate(0).grab().moveCrateTo(9.5).release();
+  bot.walkTo(5.5).record((b) => b.walkTo(7.7).jumpTo(11.0).jumpTo(13.9).walkTo(15.5));
+  bot.walkTo(7.7).jumpTo(11.0).jumpTo(13.9).waitUntil((s) => s.doors[0].open, 300, 'fechadura');
+  bot.walkTo(22.3).jumpTo(23.5).jumpTo(25.5);
+  // b > eco desce pra placa f de isca e a íris segura g
+  bot.record((b) => b.wait(150).jumpTo(28).walkTo(32.5).waitUntil((s) => s.player.grounded, 90).walkTo(32.5));
+  bot.jumpTo(29.5).waitUntil((s) => s.guardian.state === 'off', 4000, 'guardião desligado');
+  // c > travessia final
+  bot.walkTo(31).walkTo(86).jumpTo(88).jumpTo(91.5).walkTo(92.5);
+  bot.waitUntil((s) => s.lifts[0].progress === 0 && s.lifts[0].wait > 0, 900, 'plataforma');
+  bot.walkTo(95).waitUntil((s) => s.lifts[0].progress === 1, 900, 'fim da plataforma').jumpTo(108).finish();
+}
+
+export const ROUTES = { oficina: routeOficina, linha: routeLinha, armazem: routeArmazem, torre: routeTorre, nucleo: routeNucleo };
