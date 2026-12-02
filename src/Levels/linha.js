@@ -6,14 +6,14 @@ const map = new MapBuilder(150, 16).frame();
 
 // a > primeiro terminal e o eco segura a placa da porta
 map.put(3, 1, 'P');
-map.sign(5, 1, 'Terminal de eco: E para gravar, E outra vez para parar. O Eco repete o que fizeres.');
+map.sign(5, 1, 'Terminal de eco: [E] para gravar, [E] outra vez para parar. O Eco repete o que fizeres.');
 map.put(8, 1, 'T');
 map.put(12, 1, 'a');
 map.fill(18, 5, 5, 10);
 map.put(20, 1, '0');
 
 // b > o eco repete as esperas também então o elevador só sobe depois que a íris entra
-map.sign(23, 1, 'O Eco repete também as pausas. Grava uma espera antes de pisar a placa.');
+map.sign(23, 1, 'O Eco repete também as pausas. Grava uma espera antes de pisares a placa.');
 map.put(25, 1, 'T');
 map.put(29, 1, 'b');
 map.clear(34, 0, 3, 1);

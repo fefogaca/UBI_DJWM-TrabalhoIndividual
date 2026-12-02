@@ -10,7 +10,7 @@ map.put(5, 1, 'T');
 map.put(9, 1, 'a');
 map.put(12, 1, 'c'); // começa com caixa em cima (ver crates)
 map.put(15, 1, 'b');
-map.sign(16, 1, 'Fechadura: A e B com peso, C vazia. Tens uma caixa e um Eco.');
+map.sign(16, 1, 'Fechadura: as placas das pontas precisam de peso e a do meio tem de ficar vazia.');
 map.put(17, 1, 'U');
 map.fill(18, 5, 5, 10);
 map.put(20, 1, '0');
@@ -20,7 +20,7 @@ map.put(21, 1, 'K');
 map.fill(23, 1, 1, 2);
 map.fill(24, 1, 2, 4);
 map.put(25, 5, 'T');
-map.sign(24, 5, 'O guardião ataca o que vir primeiro. Um Eco também serve de isco.');
+map.sign(24, 5, 'O guardião investe contra o primeiro que vê. Um Eco na placa do chão serve de isco.');
 map.fill(27, 5, 4, 1);
 map.put(29, 6, 'g');
 map.put(32, 1, 'f');
@@ -64,7 +64,7 @@ export const nucleo = {
   ],
   exit: { requires: ['guardian'] },
   objectives: [
-    { text: 'Abre a fechadura: A e B com peso, C vazia', done: (s) => s.player.position.x > 21 },
+    { text: 'Abre a fechadura: peso nas pontas, a placa do meio vazia', done: (s) => s.player.position.x > 21 },
     { text: 'Usa um Eco como isco e segura a placa do poleiro', done: (s) => s.coils[0].powered },
     { text: 'Espera que o guardião morda o isco', done: (s) => s.guardian.state === 'off' },
     { text: 'Atravessa o núcleo e sai da fábrica', done: () => false },

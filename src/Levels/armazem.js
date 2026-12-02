@@ -13,7 +13,7 @@ map.put(16, 1, '0');
 
 // b > torre de caixas porque uma só não alcança a parede de 4 m
 map.put(19, 1, 'U');
-map.sign(20, 1, 'Uma caixa não chega. E se uma cair em cima da outra?');
+map.sign(20, 1, 'Uma caixa não chega para subir. Empurra as duas para o fosso, uma por cima da outra.');
 map.fill(22, 1, 7, 1);
 map.put(23, 2, 'C');
 map.put(26, 2, 'C');
@@ -22,7 +22,7 @@ map.fill(30, 1, 20, 4);
 // c > essa porta quer a placa de trás vazia e teu eco tá em cima dela
 map.put(33, 5, 'K');
 map.put(38, 5, 'T');
-map.sign(40, 5, 'Esta porta só abre com a primeira placa vazia. Quem é que lá ficou?');
+map.sign(40, 5, 'Esta porta só abre com a placa da entrada vazia. O teu primeiro Eco ainda lá está.');
 map.fill(42, 9, 5, 6);
 map.put(44, 5, '1');
 
@@ -31,7 +31,7 @@ map.put(51, 1, 'T');
 map.put(53, 1, 'd');
 map.put(55, 1, 'C');
 map.put(50, 1, 'U');
-map.sign(56, 1, 'Leva a caixa no elevador. Alguém tem de carregar na placa… mais tarde.');
+map.sign(56, 1, 'Sobe no elevador com a caixa. Antes, grava um Eco que espere e só depois pise a placa.');
 map.clear(58, 0, 3, 1);
 map.put(58, 1, '2');
 map.fill(61, 1, 72, 6);
@@ -46,7 +46,7 @@ map.fill(88, 7, 6, 2);
 
 // f > eclusa onde a primeira porta quer placa apertada e a segunda quer vazia
 map.put(95, 7, 'T');
-map.sign(96, 7, 'Eclusa: uma porta abre com a placa premida, a outra só com ela vazia.');
+map.sign(96, 7, 'Eclusa: a primeira porta abre com a placa premida, a segunda só com ela vazia.');
 map.put(98, 7, 'e');
 map.fill(100, 11, 9, 4);
 map.put(102, 7, '4');
