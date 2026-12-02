@@ -60,14 +60,18 @@ export class AudioFx {
     this.master = this.context.createGain();
     this.master.connect(this.context.destination);
     this.musicGain = this.context.createGain();
-    this.musicGain.gain.value = 0.35;
     this.musicGain.connect(this.master);
+    this.sfxGain = this.context.createGain();
+    this.sfxGain.connect(this.master);
     this.applyVolume();
   }
 
   applyVolume() {
     if (!this.master) return;
     this.master.gain.value = this.storage.muted ? 0 : this.storage.volume * 0.6;
+    // a música já é mais baixa e esse fator deixa ela atrás dos efeitos
+    this.musicGain.gain.value = this.storage.setting('music') * 0.35;
+    this.sfxGain.gain.value = this.storage.setting('sfx');
   }
 
   setVolume(value) {
@@ -85,7 +89,7 @@ export class AudioFx {
     const recipe = SOUNDS[name];
     if (!recipe || !this.context || this.storage.muted) return;
     const now = this.context.currentTime;
-    for (const tone of recipe) this.tone(tone, now + (tone.delay ?? 0), this.master);
+    for (const tone of recipe) this.tone(tone, now + (tone.delay ?? 0), this.sfxGain);
   }
 
   tone({ wave, from, to, time, gain }, start, destination) {
