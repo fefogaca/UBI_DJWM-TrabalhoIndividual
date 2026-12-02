@@ -2,8 +2,10 @@ import * as THREE from 'three';
 import { LevelSimulation } from './LevelSimulation.js';
 import { Background } from '../Prefabs/Background.js';
 
-const VIEW_HEIGHT = 13; // metros visíveis na vertical
+// metros visíveis na vertical conforme o zoom
+const VIEW_HEIGHT = { perto: 10.5, normal: 13, longe: 16 };
 const CAMERA_LERP = 6; // suavidade da câmera
+const SHAKE_TIME = 0.3; // tempo do tremor quando toma dano
 
 // cena da fase > desenha a simulação com câmera ortográfica
 // e transforma os eventos em som e hud
@@ -28,6 +30,7 @@ export class LevelScene {
       if (view) this.scene.add(view);
     }
     this.echoRef = null;
+    this.shake = 0;
     this.resize(context.renderer.domElement.clientWidth, context.renderer.domElement.clientHeight);
   }
 
@@ -39,7 +42,10 @@ export class LevelScene {
     if (this.finished) return;
     const input = this.context.input.sample();
     this.sim.fixedUpdate(dt, input);
-    for (const event of this.sim.events) this.context.audio.play(event);
+    for (const event of this.sim.events) {
+      this.context.audio.play(event);
+      if (event === 'hurt') this.shake = SHAKE_TIME;
+    }
     this.syncEcho();
 
     if (this.sim.completed) {
@@ -67,9 +73,15 @@ export class LevelScene {
     for (const entity of this.sim.entities) entity.syncView?.(dt);
     this.sim.echo?.syncView(dt);
     this.followCamera(dt);
+    const offset = this.shakeOffset(dt);
+    this.camera.position.x += offset.x;
+    this.camera.position.y += offset.y;
     this.background.follow(this.camera);
     this.context.hud.update(this.sim);
     this.context.renderer.render(this.scene, this.camera);
+    // tremor só mexe na imagem e a câmera volta antes do próximo frame
+    this.camera.position.x -= offset.x;
+    this.camera.position.y -= offset.y;
   }
 
   followCamera(dt) {
@@ -86,9 +98,20 @@ export class LevelScene {
     this.camera.position.y = halfH * 2 >= height ? height / 2 : Math.min(Math.max(this.camera.position.y, halfH), height - halfH);
   }
 
+  shakeOffset(dt) {
+    if (this.shake <= 0) return { x: 0, y: 0 };
+    this.shake = Math.max(0, this.shake - dt);
+    const storage = this.context.storage;
+    if (storage && (!storage.setting('shake') || storage.setting('reducedMotion'))) return { x: 0, y: 0 };
+    const strength = 0.25 * (this.shake / SHAKE_TIME);
+    return { x: (Math.random() - 0.5) * strength, y: (Math.random() - 0.5) * strength };
+  }
+
+  // recalcula a câmera (também quando muda o zoom)
   resize(width, height) {
     const aspect = width / Math.max(height, 1);
-    const halfH = VIEW_HEIGHT / 2;
+    const zoom = this.context.storage?.setting('zoom') ?? 'normal';
+    const halfH = (VIEW_HEIGHT[zoom] ?? VIEW_HEIGHT.normal) / 2;
     this.camera.left = -halfH * aspect;
     this.camera.right = halfH * aspect;
     this.camera.top = halfH;
