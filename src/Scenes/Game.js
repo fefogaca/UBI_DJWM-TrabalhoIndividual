@@ -1,6 +1,14 @@
 import { LevelScene } from './LevelScene.js';
 import { LEVELS } from '../Levels/index.js';
-import { imageUrl } from '../Scripts/Assets.js';
+
+const ECHO_LABEL = {
+  unavailable: 'sem terminal',
+  none: 'nenhum',
+  recording: 'a gravar',
+  replaying: 'a repetir',
+  waiting: 'parado',
+  holding: 'a segurar uma placa',
+};
 
 const FOCUSABLE = 'button:not([disabled]), input';
 
@@ -26,15 +34,16 @@ export class Game {
     this.runTime = 0;
     this.screenStack = [];
     this.screens = Object.fromEntries(
-      ['menu', 'levels', 'howto', 'credits', 'pause', 'complete', 'victory', 'defeat']
+      ['menu', 'levels', 'howto', 'credits', 'settings', 'pause', 'complete', 'victory', 'defeat']
         .map((id) => [id, doc.getElementById(id)]),
     );
     this.intro = doc.getElementById('intro');
-    doc.getElementById('menu-logo').src = imageUrl('logo');
     this.bindButtons();
     this.bindKeyboard();
     this.bindTouch();
+    this.bindSettings();
     this.syncSound();
+    this.applySettings();
   }
 
   get paused() {
@@ -81,7 +90,7 @@ export class Game {
   renderMenu() {
     const play = this.screens.menu.querySelector('[data-action="play"]');
     const unlocked = this.storage.unlocked;
-    play.textContent = unlocked > 1 ? `Continuar · Fase ${unlocked}` : 'Jogar';
+    play.querySelector('.nav-label').textContent = unlocked > 1 ? `Continuar · Fase ${unlocked}` : 'Jogar';
   }
 
   renderLevelList() {
@@ -93,7 +102,10 @@ export class Game {
       button.disabled = locked;
       const best = this.storage.best(level.number);
       const name = this.doc.createElement('span');
-      name.textContent = `${level.number}. ${level.name}`;
+      const number = this.doc.createElement('span');
+      number.className = 'level-number';
+      number.textContent = String(level.number).padStart(2, '0');
+      name.append(number, level.name);
       const meta = this.doc.createElement('span');
       meta.className = 'level-meta';
       meta.textContent = locked ? 'bloqueada' : best ? `melhor ${formatTime(best)}` : 'por jogar';
@@ -133,6 +145,8 @@ export class Game {
     this.intro.hidden = true;
     void this.intro.offsetWidth;
     this.intro.hidden = false;
+    // as dicas esperam o título sair pra não ficar em cima
+    this.hud.holdHints(3400);
     clearTimeout(this.introTimer);
     this.introTimer = setTimeout(() => { this.intro.hidden = true; }, 3300);
   }
@@ -156,7 +170,7 @@ export class Game {
     this.doc.getElementById('complete-time').textContent = formatTime(sim.seconds);
     this.doc.getElementById('complete-energy').textContent = `${sim.energy}/5`;
     const best = this.storage.best(level.number);
-    this.doc.getElementById('complete-best').textContent = best ? formatTime(best) : '—';
+    this.doc.getElementById('complete-best').textContent = best ? formatTime(best) : '-';
     this.show('complete');
   }
 
@@ -169,7 +183,22 @@ export class Game {
   pause() {
     if (this.state !== 'playing') return;
     this.state = 'paused';
+    this.fillPauseCard();
     this.show('pause');
+  }
+
+  // cartão da pausa > onde tô quanto tempo e o que falta
+  fillPauseCard() {
+    const sim = this.scenes.current?.sim;
+    const level = LEVELS[this.levelIndex];
+    if (!sim) return;
+    const set = (id, text) => { this.doc.getElementById(id).textContent = text; };
+    set('pause-level-number', `${level.number} de ${LEVELS.length}`);
+    set('pause-level-name', level.name);
+    set('pause-time', formatTime(sim.seconds));
+    set('pause-energy', `${sim.energy}/5`);
+    set('pause-echo', ECHO_LABEL[sim.echoStatus().mode] ?? '-');
+    set('pause-objective', sim.objective());
   }
 
   resume() {
@@ -219,13 +248,16 @@ export class Game {
       menu: () => this.goToMenu(),
       next: () => this.startLevel(this.levelIndex + 1),
       mute: () => { this.audio.toggleMute(); this.syncSound(); },
+      settings: () => this.show('settings', { push: true }),
+      fullscreen: () => this.toggleFullscreen(),
+      'reset-progress': (button) => this.resetProgress(button),
     };
     this.doc.querySelectorAll('.screen [data-action]').forEach((button) => {
       button.addEventListener('click', () => {
         this.audio.unlock();
         const action = button.dataset.action;
         if (action !== 'mute') this.audio.play('ui:ok');
-        actions[action]?.();
+        actions[action]?.(button);
       });
     });
     this.doc.querySelectorAll('[data-role="volume"]').forEach((slider) => {
@@ -241,12 +273,92 @@ export class Game {
   syncSound() {
     const muted = this.storage.muted;
     this.doc.querySelectorAll('[data-action="mute"]').forEach((b) => {
-      b.textContent = muted ? 'Som: desligado' : 'Som: ligado';
-      b.setAttribute('aria-pressed', String(muted));
+      if (b.classList.contains('switch')) b.setAttribute('aria-checked', String(!muted));
+      else b.setAttribute('aria-pressed', String(muted));
+      b.setAttribute('aria-label', muted ? 'Som desligado' : 'Som ligado');
     });
     this.doc.querySelectorAll('[data-role="volume"]').forEach((s) => {
       s.value = String(Math.round(this.storage.volume * 100));
     });
+  }
+
+  // ---- definições ----
+
+  bindSettings() {
+    // interruptores
+    this.doc.querySelectorAll('.switch[data-setting]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const key = button.dataset.setting;
+        this.storage.setSetting(key, !this.storage.setting(key));
+        this.audio.play('ui');
+        this.applySettings();
+      });
+    });
+    // zoom
+    this.doc.querySelectorAll('.segmented [data-setting]').forEach((button) => {
+      button.addEventListener('click', () => {
+        this.storage.setSetting(button.dataset.setting, button.dataset.value);
+        this.audio.play('ui');
+        this.applySettings();
+      });
+    });
+    // volumes de música e efeitos
+    this.doc.querySelectorAll('input[data-setting]').forEach((slider) => {
+      slider.addEventListener('input', () => {
+        this.audio.unlock();
+        this.storage.setSetting(slider.dataset.setting, Number(slider.value) / 100);
+        this.audio.applyVolume();
+        if (slider.dataset.setting === 'sfx') this.audio.play('ui');
+      });
+    });
+    this.doc.addEventListener('fullscreenchange', () => this.applySettings());
+  }
+
+  // aplica as definições salvas no som hud câmera e página
+  applySettings() {
+    const { storage } = this;
+    this.audio.applyVolume();
+    this.hud.options = { timer: storage.setting('timer'), hints: storage.setting('hints') };
+    this.doc.body.classList.toggle('reduced-motion', Boolean(storage.setting('reducedMotion')));
+    this.doc.querySelectorAll('.switch[data-setting]').forEach((b) => {
+      b.setAttribute('aria-checked', String(Boolean(storage.setting(b.dataset.setting))));
+    });
+    this.doc.querySelectorAll('.segmented [data-setting]').forEach((b) => {
+      b.setAttribute('aria-checked', String(storage.setting(b.dataset.setting) === b.dataset.value));
+    });
+    this.doc.querySelectorAll('input[data-setting]').forEach((s) => {
+      s.value = String(Math.round(storage.setting(s.dataset.setting) * 100));
+    });
+    const full = Boolean(this.doc.fullscreenElement);
+    this.doc.querySelectorAll('.switch[data-action="fullscreen"]').forEach((b) => b.setAttribute('aria-checked', String(full)));
+    // zoom muda a câmera da cena aberta
+    const canvas = this.scenes.context.renderer.domElement;
+    this.scenes.resize(canvas.clientWidth, canvas.clientHeight);
+  }
+
+  toggleFullscreen() {
+    if (this.doc.fullscreenElement) this.doc.exitFullscreen?.();
+    else this.doc.documentElement.requestFullscreen?.().catch(() => {});
+  }
+
+  // apagar progresso pede dois cliques pra não ser sem querer
+  resetProgress(button) {
+    if (!button.classList.contains('confirm')) {
+      button.classList.add('confirm');
+      button.textContent = 'Carrega outra vez';
+      clearTimeout(this.resetTimer);
+      this.resetTimer = setTimeout(() => {
+        button.classList.remove('confirm');
+        button.textContent = 'Apagar progresso';
+      }, 3000);
+      return;
+    }
+    clearTimeout(this.resetTimer);
+    this.storage.data.unlocked = 1;
+    this.storage.data.best = {};
+    this.storage.save();
+    button.classList.remove('confirm');
+    button.textContent = 'Progresso apagado';
   }
 
   // setas pra cima e pra baixo andam pelos botões
@@ -294,26 +406,33 @@ export class Game {
   }
 }
 
-// fundo animado do menu com a primeira fase de longe
+// fundo animado do menu
+// sala do guardião da torre vista de longe com a câmera passeando
 export class MenuBackdrop {
   constructor(context) {
-    this.scene = new LevelScene(context, LEVELS[0], { onComplete() {}, onDefeat() {} });
+    const torre = LEVELS.find((level) => level.id === 'torre') ?? LEVELS[0];
+    this.scene = new LevelScene(context, torre, { onComplete() {}, onDefeat() {} });
     this.time = 0;
   }
 
   render() {
     this.time += 1 / 60;
     const { camera } = this.scene;
-    camera.position.x = 30 + Math.sin(this.time * 0.05) * 20;
-    camera.position.y = 7;
+    // vai e volta entre os relés e a subida final
+    camera.position.x = 80 + Math.sin(this.time * 0.05) * 9;
+    camera.position.y = 11.5;
     for (const entity of this.scene.sim.entities) entity.syncView?.(1 / 60);
     this.scene.background.follow(camera);
     this.scene.context.renderer.render(this.scene.scene, camera);
   }
 
   fixedUpdate(dt) {
-    // só os dispositivos mexem e a íris fica parada
-    this.scene.sim.updateDevices(dt);
+    const { sim } = this.scene;
+    sim.updateDevices(dt);
+    // guardião patrulha igual na fase e a íris fica longe
+    sim.guardian?.update(dt, { gravity: sim.gravity, predicate: sim.solidFilter(sim.guardian.handle, sim.player.handle), targets: [] });
+    sim.world.step(sim.eventQueue);
+    sim.eventQueue.drainCollisionEvents(() => {});
   }
 
   resize(width, height) {
