@@ -580,8 +580,8 @@ function drawLogo() {
   const c = new PixelCanvas(width, 2 * 9 * scale + 18);
   const gradient = ['#ffe38a', '#ffd166', '#f5c542', '#f2a33a', '#f28c38', '#e0702a', '#c4601f'];
   lines.forEach((line, i) => {
-    const lineWidth = [...line].reduce((sum, ch) => sum + (ch === ' ' ? 4 : 6) * scale, 0) - scale;
-    const x = Math.floor((width - lineWidth) / 2);
+    // alinhado à esquerda que nem no menu
+    const x = 6;
     const y = 6 + i * 9 * scale + i * 4;
     // o eco do logo é uma cópia ciano atrás das letras
     drawText(c, line, x + 4, y + 3, scale, () => '#6fe3ff66');
