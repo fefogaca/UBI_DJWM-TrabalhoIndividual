@@ -622,7 +622,10 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 }
 /* Só durante a fase; nos menus e na pausa fica escondido. */
 body:not([data-state='playing']) .debug { display: none; }
-.debug-head { display: flex; align-items: center; justify-content: space-between; }
+.debug-head { display: flex; align-items: center; gap: 10px; cursor: grab; touch-action: none; user-select: none; }
+.debug.dragging .debug-head { cursor: grabbing; }
+/* Pega de arrastar: duas filas de pontos, como os rebites. */
+.debug-grip { flex: 1; height: 6px; background: radial-gradient(circle, #56607a 1px, transparent 1.5px) 0 0 / 6px 3px; opacity: 0.8; }
 .debug h2 { margin: 0; font-size: 15px; letter-spacing: 0.04em; color: var(--yellow); }
 .debug-collapse { width: 28px; height: 28px; display: grid; place-items: center; color: var(--muted); }
 .debug-collapse svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; transition: transform 0.25s ease; }

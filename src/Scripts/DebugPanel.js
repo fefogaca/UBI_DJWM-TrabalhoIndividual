@@ -63,8 +63,36 @@ export class DebugPanel {
       this.root.classList.toggle('collapsed');
       this.doc.getElementById('debug-collapse').setAttribute('aria-expanded', String(!this.root.classList.contains('collapsed')));
     });
+    this.bindDrag();
     // Um clique no painel não pode deixar o foco num botão: o Espaço do salto carregava nele outra vez.
     this.root.addEventListener('click', (event) => event.target.closest('button')?.blur());
+  }
+
+  /** Arrastar o painel pelo título (rato ou dedo), sem o deixar sair do ecrã. */
+  bindDrag() {
+    const head = this.root.querySelector('.debug-head');
+    let grab = null;
+    head.addEventListener('pointerdown', (event) => {
+      if (event.target.closest('button')) return;
+      const box = this.root.getBoundingClientRect();
+      grab = { dx: event.clientX - box.left, dy: event.clientY - box.top };
+      head.setPointerCapture(event.pointerId);
+      this.root.classList.add('dragging');
+    });
+    head.addEventListener('pointermove', (event) => {
+      if (!grab) return;
+      const { innerWidth, innerHeight } = this.doc.defaultView;
+      const box = this.root.getBoundingClientRect();
+      const left = Math.min(Math.max(event.clientX - grab.dx, 0), innerWidth - box.width);
+      const top = Math.min(Math.max(event.clientY - grab.dy, 0), innerHeight - 48);
+      Object.assign(this.root.style, { left: `${left}px`, top: `${top}px`, right: 'auto' });
+    });
+    const drop = () => {
+      grab = null;
+      this.root.classList.remove('dragging');
+    };
+    head.addEventListener('pointerup', drop);
+    head.addEventListener('pointercancel', drop);
   }
 
   get sim() {
