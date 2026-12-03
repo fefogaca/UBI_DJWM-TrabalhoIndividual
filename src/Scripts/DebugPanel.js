@@ -14,7 +14,9 @@ const SAY = {
   stunned: 'atordoado', off: 'desligado', unavailable: 'sem terminal', none: 'nenhum', recording: 'a gravar',
   replaying: 'a repetir', waiting: 'parado', holding: 'a segurar placa',
 };
-const say = (state) => SAY[state] ?? state;
+const say = (state) => t(SAY[state] ?? state);
+
+import { t } from './I18n.js';
 
 export class DebugPanel {
   /**
@@ -117,6 +119,11 @@ export class DebugPanel {
     });
   }
 
+  /** Língua nova: obriga o inspetor a reescrever-se. */
+  relabel() {
+    this.lastText = '';
+  }
+
   /** Leva a Íris para a frente da porta de saída (aberta ou não). */
   goToExit() {
     const exit = this.sim?.exit;
@@ -155,16 +162,16 @@ export function describe(sim, fps = 60) {
   const { player } = sim;
   const { x, y } = player.position;
   const v = player.mover.velocity;
-  const plates = [...sim.plates.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([id, plate]) => `${id} ${plate.pressed ? 'premida' : 'vazia'}`).join(', ') || 'nenhuma';
+  const plates = [...sim.plates.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([id, plate]) => `${id} ${t(plate.pressed ? 'premida' : 'vazia')}`).join(', ') || t('nenhuma');
   return [
-    ['posição', `${x.toFixed(2)}, ${y.toFixed(2)}`],
-    ['velocidade', `${v.x.toFixed(1)}, ${v.y.toFixed(1)}`],
-    ['estado', `${say(player.state)}${player.grounded ? ', no chão' : ''}`],
-    ['energia', `${sim.energy}/5`],
-    ['eco', say(sim.echoStatus().mode)],
-    ['placas', plates],
-    ['guardião', sim.guardian ? say(sim.guardian.state) : 'nenhum'],
-    ['saída', sim.exit?.open ? 'aberta' : 'fechada'],
+    [t('posição'), `${x.toFixed(2)}, ${y.toFixed(2)}`],
+    [t('velocidade'), `${v.x.toFixed(1)}, ${v.y.toFixed(1)}`],
+    [t('estado'), `${say(player.state)}${player.grounded ? `, ${t('no chão')}` : ''}`],
+    [t('energia'), `${sim.energy}/5`],
+    [t('eco'), say(sim.echoStatus().mode)],
+    [t('placas'), plates],
+    [t('guardião'), sim.guardian ? say(sim.guardian.state) : t('nenhum')],
+    [t('saída'), t(sim.exit?.open ? 'aberta' : 'fechada')],
     ['tick', `${sim.ticks}, ${Math.round(fps)} fps`],
   ];
 }

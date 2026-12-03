@@ -9,6 +9,8 @@
  * Marcas que não são ações ("[A]", "[Esc]") ficam como tecla.
  */
 
+import { t } from './I18n.js';
+
 const SVG = 'http://www.w3.org/2000/svg';
 
 /** Desenhos dos botões (24×24, traço). */
@@ -94,7 +96,7 @@ function icon(doc, name) {
 function glyph(doc, [kind, value, variant]) {
   if (kind === 'key') {
     const key = doc.createElement('kbd');
-    key.textContent = value;
+    key.textContent = t(value);
     return key;
   }
   const el = doc.createElement('span');
@@ -118,7 +120,7 @@ export function renderGlyphs(target, text, doc = document) {
     const group = doc.createElement('span');
     group.className = 'glyphs';
     group.setAttribute('role', 'img');
-    group.setAttribute('aria-label', SPOKEN[part] ?? part);
+    group.setAttribute('aria-label', t(SPOKEN[part] ?? part));
     group.append(...recipe.map((item) => glyph(doc, item)));
     return [group];
   }));

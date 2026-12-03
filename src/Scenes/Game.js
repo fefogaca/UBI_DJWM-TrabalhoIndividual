@@ -1,6 +1,7 @@
 import { LevelScene } from './LevelScene.js';
 import { LEVELS } from '../Levels/index.js';
 import { renderGlyphs, onDeviceChange, setDevice } from '../Scripts/Glyphs.js';
+import { t, setLanguage, onLanguageChange } from '../Scripts/I18n.js';
 
 const ECHO_LABEL = {
   unavailable: 'sem terminal',
@@ -51,6 +52,7 @@ export class Game {
     this.applySettings();
     this.renderHints();
     onDeviceChange(() => this.renderHints());
+    onLanguageChange(() => this.relabel());
     this.setState('menu');
   }
 
@@ -62,7 +64,18 @@ export class Game {
 
   /** Dicas fixas dos menus, desenhadas para o aparelho em uso. */
   renderHints() {
-    this.doc.querySelectorAll('[data-hint]').forEach((el) => renderGlyphs(el, el.dataset.hint, this.doc));
+    this.doc.querySelectorAll('[data-hint]').forEach((el) => renderGlyphs(el, t(el.dataset.hint), this.doc));
+  }
+
+  /** Língua nova: volta a escrever os textos que o jogo gera (o HTML fixo já foi traduzido). */
+  relabel() {
+    this.renderMenu();
+    this.renderHints();
+    this.syncSound();
+    if (this.screenStack.includes('levels')) this.renderLevelList();
+    if (this.state === 'paused') this.fillPauseCard();
+    this.hud.relabel();
+    this.debug?.relabel();
   }
 
   get paused() {
@@ -109,7 +122,7 @@ export class Game {
   renderMenu() {
     const play = this.screens.menu.querySelector('[data-action="play"]');
     const unlocked = this.storage.unlocked;
-    play.querySelector('.nav-label').textContent = unlocked > 1 ? `Continuar · Fase ${unlocked}` : 'Jogar';
+    play.querySelector('.nav-label').textContent = unlocked > 1 ? t('Continuar · Fase {n}', { n: unlocked }) : t('Jogar');
   }
 
   renderLevelList() {
@@ -124,10 +137,10 @@ export class Game {
       const number = this.doc.createElement('span');
       number.className = 'level-number';
       number.textContent = String(level.number).padStart(2, '0');
-      name.append(number, level.name);
+      name.append(number, t(level.name));
       const meta = this.doc.createElement('span');
       meta.className = 'level-meta';
-      meta.textContent = locked ? 'bloqueada' : best ? `melhor ${formatTime(best)}` : 'por jogar';
+      meta.textContent = locked ? t('bloqueada') : best ? t('melhor {time}', { time: formatTime(best) }) : t('por jogar');
       button.append(name, meta);
       button.addEventListener('click', () => {
         this.audio.play('ui:ok');
@@ -158,9 +171,9 @@ export class Game {
   }
 
   showIntro(level) {
-    this.doc.getElementById('intro-number').textContent = `Fase ${level.number}`;
-    this.doc.getElementById('intro-name').textContent = level.name;
-    this.doc.getElementById('intro-text').textContent = level.intro;
+    this.doc.getElementById('intro-number').textContent = t('Fase {n}', { n: level.number });
+    this.doc.getElementById('intro-name').textContent = t(level.name);
+    this.doc.getElementById('intro-text').textContent = t(level.intro);
     this.intro.hidden = true;
     void this.intro.offsetWidth;
     this.intro.hidden = false;
@@ -186,7 +199,7 @@ export class Game {
       this.show('victory');
       return;
     }
-    this.doc.getElementById('complete-name').textContent = level.name;
+    this.doc.getElementById('complete-name').textContent = t(level.name);
     this.doc.getElementById('complete-time').textContent = formatTime(sim.seconds);
     this.doc.getElementById('complete-energy').textContent = `${sim.energy}/5`;
     const best = this.storage.best(level.number);
@@ -214,7 +227,7 @@ export class Game {
     if (!sim) return;
     const set = (id, text) => { this.doc.getElementById(id).textContent = text; };
     set('pause-level-number', `${level.number}/${LEVELS.length}`);
-    set('pause-level-name', level.name);
+    set('pause-level-name', t(level.name));
     set('pause-time', formatTime(sim.seconds));
     // As mesmas células de energia do HUD, para se ler de relance.
     const energy = this.doc.getElementById('pause-energy');
@@ -223,9 +236,9 @@ export class Game {
       if (i >= sim.energy) cell.className = 'empty';
       return cell;
     }));
-    energy.setAttribute('aria-label', `Energia ${sim.energy} de 5`);
-    set('pause-echo', ECHO_LABEL[sim.echoStatus().mode] ?? '-');
-    set('pause-objective', sim.objective());
+    energy.setAttribute('aria-label', t('Energia {n} de 5', { n: sim.energy }));
+    set('pause-echo', t(ECHO_LABEL[sim.echoStatus().mode] ?? '-'));
+    set('pause-objective', t(sim.objective()));
   }
 
   resume() {
@@ -309,7 +322,7 @@ export class Game {
     this.doc.querySelectorAll('[data-action="mute"]').forEach((b) => {
       if (b.classList.contains('switch')) b.setAttribute('aria-checked', String(!muted));
       else b.setAttribute('aria-pressed', String(muted));
-      b.setAttribute('aria-label', muted ? 'Som desligado' : 'Som ligado');
+      b.setAttribute('aria-label', t(muted ? 'Som desligado' : 'Som ligado'));
     });
     this.doc.querySelectorAll('[data-role="volume"]').forEach((s) => {
       s.value = String(Math.round(this.storage.volume * 100));
@@ -355,6 +368,7 @@ export class Game {
     this.hud.options = { timer: storage.setting('timer'), hints: storage.setting('hints') };
     this.doc.body.classList.toggle('reduced-motion', Boolean(storage.setting('reducedMotion')));
     this.debug?.setEnabled(Boolean(storage.setting('debug')));
+    setLanguage(storage.setting('language'), this.doc);
     this.doc.querySelectorAll('.switch[data-setting]').forEach((b) => {
       b.setAttribute('aria-checked', String(Boolean(storage.setting(b.dataset.setting))));
     });
@@ -380,11 +394,11 @@ export class Game {
   resetProgress(button) {
     if (!button.classList.contains('confirm')) {
       button.classList.add('confirm');
-      button.textContent = 'Carrega outra vez';
+      button.textContent = t('Carrega outra vez');
       clearTimeout(this.resetTimer);
       this.resetTimer = setTimeout(() => {
         button.classList.remove('confirm');
-        button.textContent = 'Apagar progresso';
+        button.textContent = t('Apagar progresso');
       }, 3000);
       return;
     }
@@ -393,7 +407,7 @@ export class Game {
     this.storage.data.best = {};
     this.storage.save();
     button.classList.remove('confirm');
-    button.textContent = 'Progresso apagado';
+    button.textContent = t('Progresso apagado');
   }
 
   /* ---------------- navegação (teclado e comando) ---------------- */
@@ -451,7 +465,7 @@ export class Game {
           this.renderLevelList();
           this.renderMenu();
           this.audio.play('exit:open');
-          this.toast('Código de fábrica aceite. As cinco fases estão abertas.');
+          this.toast(t('Código de fábrica aceite. As cinco fases estão abertas.'));
         }
       }
       if (!this.screenStack.length) return;

@@ -18,6 +18,7 @@ const DEFAULTS = {
   shake: true,
   reducedMotion: false,
   debug: false,
+  language: 'pt',
 };
 
 export class Storage {
