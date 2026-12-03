@@ -19,3 +19,7 @@ Relatório/*.toc
 Relatório/*.fls
 Relatório/*.fdb_latexmk
 Relatório/*.synctex.gz
+
+# Ferramentas locais do agente de design (não fazem parte do jogo)
+.claude/
+.impeccable/
