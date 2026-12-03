@@ -29,15 +29,15 @@
       <div class="hud-prompt" id="hud-prompt"></div>
     </div>
 
-    <!-- controles de toque (só em tela de toque) -->
+    <!-- controles de toque só aparecem jogando -->
     <div id="touch" hidden>
-      <div class="touch-group">
-        <button type="button" data-action="left" aria-label="Esquerda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-        <button type="button" data-action="right" aria-label="Direita"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      <div class="touch-dpad" data-role="dpad" role="group" aria-label="Andar">
+        <span class="dpad-side dpad-left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></span>
+        <span class="dpad-side dpad-right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span>
       </div>
-      <div class="touch-group">
-        <button type="button" data-action="interact" aria-label="Interagir">E</button>
-        <button type="button" data-action="jump" aria-label="Saltar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg></button>
+      <div class="touch-actions">
+        <button type="button" class="touch-interact" data-action="interact" aria-label="Interagir"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 13V7.5a1.5 1.5 0 0 1 3 0V12m0-5.5a1.5 1.5 0 0 1 3 0V12m0-4a1.5 1.5 0 0 1 3 0v6a6 6 0 0 1-6 6h-1a5 5 0 0 1-4-2l-2.5-3.5a1.5 1.5 0 0 1 2.4-1.8L8 14"/></svg></button>
+        <button type="button" class="touch-jump" data-action="jump" aria-label="Saltar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg></button>
       </div>
       <button type="button" class="touch-pause" data-action="pause" aria-label="Pausa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg></button>
     </div>
@@ -75,12 +75,13 @@
           <div>
             <h3>Controlos</h3>
             <ul class="keys">
-              <li><span><kbd>A</kbd><kbd>D</kbd></span>Andar</li>
-              <li><span><kbd>Espaço</kbd></span>Saltar</li>
-              <li><span><kbd>E</kbd></span>Agarrar caixas e gravar Ecos</li>
-              <li><span><kbd>R</kbd></span>Recomeçar a fase</li>
-              <li><span><kbd>Esc</kbd></span>Pausa</li>
+              <li><span data-hint="[move]"></span>Andar</li>
+              <li><span data-hint="[jump]"></span>Saltar</li>
+              <li><span data-hint="[interact]"></span>Agarrar caixas e gravar Ecos</li>
+              <li><span data-hint="[pause]"></span>Pausa</li>
+              <li class="keyboard-only"><span data-hint="[restart]"></span>Recomeçar a fase</li>
             </ul>
+            <p class="device-note">Também dá para jogar com um comando de Xbox ou PlayStation, ou no ecrã de um telemóvel.</p>
           </div>
           <div>
             <h3>Regras</h3>
@@ -138,7 +139,7 @@
           <button type="button" data-action="howto" class="nav-item"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v10H11l-4 4v-4H5z"/><path d="M12 8v2m0 2.5v.5"/></svg></span><span class="nav-label">Como jogar</span></button>
           <button type="button" data-action="menu" class="nav-item"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-5H9v5H4z"/></svg></span><span class="nav-label">Menu principal</span></button>
           </nav>
-          <p class="pause-hint"><kbd>Esc</kbd> volta ao jogo</p>
+          <p class="pause-hint" data-hint="[pause] volta ao jogo"></p>
         </div>
         <aside class="pause-card" aria-label="Estado da fase">
           <h3 id="pause-level-name">Oficina de Carga</h3>
