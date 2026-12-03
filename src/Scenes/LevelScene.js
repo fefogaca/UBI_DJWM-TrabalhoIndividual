@@ -6,6 +6,7 @@ import { Background } from '../Prefabs/Background.js';
 const VIEW_HEIGHT = { perto: 10.5, normal: 13, longe: 16 };
 const CAMERA_LERP = 6; // suavização do seguimento
 const SHAKE_TIME = 0.3; // duração do tremor quando Íris leva dano (s)
+const TOUCH_LIFT = 2.8; // metros de folga por baixo do chão no ecrã tátil
 
 /**
  * Cena de uma fase: desenha a simulação com o Three.js (câmara ortográfica),
@@ -102,7 +103,10 @@ export class LevelScene {
 
   followCamera(dt) {
     const { player } = this.sim;
-    const target = { x: player.position.x + player.facing * 1.5, y: player.position.y + 1.5 };
+    // No ecrã tátil os botões ocupam o fundo: a câmara desce e mostra um pouco
+    // abaixo do chão, para a Íris ficar sempre por cima da cruzeta e do salto.
+    const lift = this.context.renderer.domElement.ownerDocument.documentElement.dataset.device === 'touch' ? TOUCH_LIFT : 0;
+    const target = { x: player.position.x + player.facing * 1.5, y: player.position.y + 1.5 - lift };
     const k = 1 - Math.exp(-CAMERA_LERP * dt);
     this.camera.position.x += (target.x - this.camera.position.x) * k;
     this.camera.position.y += (target.y - this.camera.position.y) * k;
@@ -111,7 +115,7 @@ export class LevelScene {
     const halfH = (this.camera.top - this.camera.bottom) / 2;
     const { width, height } = this.sim.parsed;
     this.camera.position.x = halfW * 2 >= width ? width / 2 : Math.min(Math.max(this.camera.position.x, halfW), width - halfW);
-    this.camera.position.y = halfH * 2 >= height ? height / 2 : Math.min(Math.max(this.camera.position.y, halfH), height - halfH);
+    this.camera.position.y = halfH * 2 >= height ? height / 2 - lift : Math.min(Math.max(this.camera.position.y, halfH - lift), height - halfH);
   }
 
   shakeOffset(dt) {
