@@ -1,5 +1,6 @@
 import { LevelScene } from './LevelScene.js';
 import { LEVELS } from '../Levels/index.js';
+import { renderGlyphs, onDeviceChange, setDevice } from '../Scripts/Glyphs.js';
 
 const ECHO_LABEL = {
   unavailable: 'sem terminal',
@@ -29,7 +30,6 @@ export class Game {
     this.storage = storage;
     this.loop = loop;
     this.doc = doc;
-    this.state = 'menu';
     this.levelIndex = 0;
     this.runTime = 0;
     this.screenStack = [];
@@ -44,6 +44,20 @@ export class Game {
     this.bindSettings();
     this.syncSound();
     this.applySettings();
+    this.renderHints();
+    onDeviceChange(() => this.renderHints());
+    this.setState('menu');
+  }
+
+  // classe no body pro toque só aparecer jogando
+  setState(state) {
+    this.state = state;
+    this.doc.body.dataset.state = state;
+  }
+
+  // dicas fixas dos menus pro aparelho em uso
+  renderHints() {
+    this.doc.querySelectorAll('[data-hint]').forEach((el) => renderGlyphs(el, el.dataset.hint, this.doc));
   }
 
   get paused() {
@@ -129,7 +143,7 @@ export class Game {
       onComplete: (sim) => this.completeLevel(sim),
       onDefeat: () => this.defeat(),
     }));
-    this.state = 'playing';
+    this.setState('playing');
     this.input.enabled = true;
     this.input.clear();
     this.loop.reset();
@@ -159,7 +173,7 @@ export class Game {
     const level = LEVELS[this.levelIndex];
     this.runTime += sim.seconds;
     this.storage.complete(level.number, sim.seconds, LEVELS.length);
-    this.state = 'complete';
+    this.setState('complete');
     this.audio.play('exit');
     if (this.levelIndex === LEVELS.length - 1) {
       this.doc.getElementById('victory-time').textContent = formatTime(this.runTime);
@@ -175,14 +189,14 @@ export class Game {
   }
 
   defeat() {
-    this.state = 'defeat';
+    this.setState('defeat');
     this.audio.play('defeat');
     this.show('defeat');
   }
 
   pause() {
     if (this.state !== 'playing') return;
-    this.state = 'paused';
+    this.setState('paused');
     this.fillPauseCard();
     this.show('pause');
   }
@@ -204,7 +218,7 @@ export class Game {
   resume() {
     if (this.state !== 'paused') return;
     this.hideScreens();
-    this.state = 'playing';
+    this.setState('playing');
     this.input.enabled = true;
     this.input.clear();
     this.loop.reset();
@@ -212,7 +226,7 @@ export class Game {
   }
 
   goToMenu() {
-    this.state = 'menu';
+    this.setState('menu');
     this.hud.hide();
     this.intro.hidden = true;
     this.audio.stopMusic();
@@ -226,6 +240,12 @@ export class Game {
       this.pause();
       return;
     }
+    if (this.back()) return;
+    if (this.state === 'paused') this.resume();
+  }
+
+  // botão b volta no submenu ou sai da pausa
+  onBackButton() {
     if (this.back()) return;
     if (this.state === 'paused') this.resume();
   }
@@ -361,26 +381,97 @@ export class Game {
     button.textContent = 'Progresso apagado';
   }
 
-  // setas pra cima e pra baixo andam pelos botões
+  // ---- navegação teclado e controle ----
+
+  // itens clicáveis da tela de cima
+  focusables() {
+    const id = this.screenStack.at(-1);
+    return id ? [...this.screens[id].querySelectorAll(FOCUSABLE)] : [];
+  }
+
+  // move o foco pra cima ou pra baixo dando a volta
+  moveFocus(step) {
+    const items = this.focusables();
+    if (!items.length) return;
+    const index = items.indexOf(this.doc.activeElement);
+    const next = index < 0 ? (step > 0 ? 0 : items.length - 1) : (index + step + items.length) % items.length;
+    items[next].focus();
+    this.audio.play('ui');
+  }
+
+  // esquerda e direita mexem no slider ou no zoom
+  adjust(step) {
+    const el = this.doc.activeElement;
+    if (el?.type === 'range') {
+      el.value = String(Number(el.value) + step * Number(el.step || 5));
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+      return;
+    }
+    const group = el?.closest?.('.segmented');
+    if (group) {
+      const options = [...group.querySelectorAll('button')];
+      const next = options[options.indexOf(el) + step];
+      if (next) { next.focus(); next.click(); }
+    }
+  }
+
+  // botão a clica no item com foco
+  activate() {
+    const el = this.doc.activeElement;
+    const items = this.focusables();
+    const target = items.includes(el) ? el : items[0];
+    if (target && target.type !== 'range') target.click();
+  }
+
   bindKeyboard() {
     this.doc.addEventListener('keydown', (event) => {
       this.audio.unlock();
-      const id = this.screenStack.at(-1);
-      if (!id || !['ArrowUp', 'ArrowDown'].includes(event.code)) return;
-      const items = [...this.screens[id].querySelectorAll(FOCUSABLE)];
-      if (!items.length) return;
-      event.preventDefault();
-      const index = items.indexOf(this.doc.activeElement);
-      const step = event.code === 'ArrowDown' ? 1 : -1;
-      items[(index + step + items.length) % items.length].focus();
-      this.audio.play('ui');
+      if (!this.screenStack.length) return;
+      if (event.code === 'ArrowDown' || event.code === 'ArrowUp') {
+        event.preventDefault();
+        this.moveFocus(event.code === 'ArrowDown' ? 1 : -1);
+      }
     });
   }
 
+  // ---- toque ----
+
   bindTouch() {
     const touch = this.doc.getElementById('touch');
-    if (!globalThis.matchMedia?.('(pointer: coarse)').matches) return;
-    touch.hidden = false;
+    const show = () => {
+      touch.hidden = false;
+      setDevice('touch');
+    };
+    if (globalThis.matchMedia?.('(pointer: coarse)').matches) show();
+    // um toque também liga o overlay (tablet com teclado por exemplo)
+    this.doc.addEventListener('touchstart', show, { passive: true });
+
+    // cruzeta num elemento só pra dar pra deslizar o dedo
+    const dpad = touch.querySelector('[data-role="dpad"]');
+    const steer = (event) => {
+      event.preventDefault();
+      const box = dpad.getBoundingClientRect();
+      const right = event.clientX > box.left + box.width / 2;
+      this.input.release(right ? 'left' : 'right');
+      this.input.press(right ? 'right' : 'left');
+      dpad.dataset.dir = right ? 'right' : 'left';
+    };
+    const stopSteer = () => {
+      this.input.release('left');
+      this.input.release('right');
+      delete dpad.dataset.dir;
+    };
+    dpad.addEventListener('pointerdown', (event) => {
+      this.audio.unlock();
+      dpad.setPointerCapture(event.pointerId);
+      if (this.state === 'playing') steer(event);
+    });
+    dpad.addEventListener('pointermove', (event) => {
+      if (dpad.hasPointerCapture(event.pointerId) && this.state === 'playing') steer(event);
+    });
+    dpad.addEventListener('pointerup', stopSteer);
+    dpad.addEventListener('pointercancel', stopSteer);
+
     touch.querySelectorAll('button').forEach((button) => {
       const action = button.dataset.action;
       const down = (event) => {
