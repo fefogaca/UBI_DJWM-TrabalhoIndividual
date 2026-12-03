@@ -58,6 +58,10 @@ export const IMAGES = {
   uiPanel: 'ui-panel.png',
   uiStripe: 'ui-stripe.png',
   uiObjective: 'ui-objective.png',
+  // Bandeiras da escolha de língua (16×11).
+  flagPt: 'flag-pt.png',
+  flagGb: 'flag-gb.png',
+  flagEs: 'flag-es.png',
 };
 
 /** Índice de um frame pelo nome. */
