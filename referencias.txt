@@ -1,0 +1,26 @@
+A Fábrica dos Ecos — referências consultadas
+=============================================
+
+Lista das fontes efetivamente consultadas durante o desenvolvimento, por etapa.
+Acrescentar novas entradas à medida que forem usadas.
+
+Etapa 1 — Fundação jogável (sala de teste)
+------------------------------------------
+
+1. Rapier (JavaScript, 2D) — pacote @dimforge/rapier2d-compat 0.21.0 e respetivas
+   declarações de tipos (character_controller.d.ts, collider.d.ts, event_queue.d.ts,
+   query_pipeline.d.ts, world.d.ts): KinematicCharacterController, ActiveCollisionTypes,
+   eventos de colisão de sensores e libertação de memória (free).
+   https://www.npmjs.com/package/@dimforge/rapier2d-compat
+   https://github.com/dimforge/rapier.js
+   Licença: Apache-2.0
+
+2. GitHub Docs — Configuring a publishing source for your GitHub Pages site
+   (planeamento da publicação no subcaminho do repositório).
+   https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site
+
+Bibliotecas usadas (sem consulta adicional de documentação nesta etapa)
+-----------------------------------------------------------------------
+
+- three 0.187.0 — https://threejs.org — Licença: MIT
+- vite 8.4.1 — https://vite.dev — Licença: MIT
