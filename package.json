@@ -12,7 +12,7 @@
     "test": "node --test \"tests/**/*.test.js\"",
     "assets": "node tools/generate-assets.mjs",
     "check:build": "node tools/check-build.mjs",
-    "check:assets": "npm run assets && git diff --exit-code -- src/assets public"
+    "check:assets": "node tools/check-assets.mjs"
   },
   "dependencies": {
     "@dimforge/rapier2d-compat": "0.21.0",
