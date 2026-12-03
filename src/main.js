@@ -11,6 +11,7 @@ import { SceneManager } from './Scripts/SceneManager.js';
 import { Storage } from './Scripts/Storage.js';
 import { AudioFx } from './Scripts/AudioFx.js';
 import { loadTextures } from './Scripts/Assets.js';
+import { GamepadInput } from './Scripts/Gamepad.js';
 import { Game, MenuBackdrop } from './Scenes/Game.js';
 
 // começo > carrega o wasm do rapier e as texturas e abre o menu
@@ -36,7 +37,16 @@ async function boot() {
     onRestart: () => game?.onRestartKey(),
   });
 
-  const scenes = new SceneManager({ renderer, input, hud, audio, textures, storage });
+  const gamepad = new GamepadInput({
+    input,
+    inGame: () => game.state === 'playing',
+    navigate: (step) => game.moveFocus(step),
+    adjust: (step) => game.adjust(step),
+    activate: () => game.activate(),
+    pause: () => game.onPauseKey(),
+    back: () => game.onBackButton(),
+  });
+  const scenes = new SceneManager({ renderer, input, hud, audio, textures, storage, gamepad });
   game = new Game({ scenes, input, hud, audio, storage, loop });
   scenes.change((context) => new MenuBackdrop(context));
   game.show('menu');
@@ -62,6 +72,7 @@ async function boot() {
   renderer.setAnimationLoop((now) => {
     const frameDelta = (now - lastTime) / 1000;
     lastTime = now;
+    gamepad.poll(Math.min(frameDelta, 0.1));
     if (game.state === 'playing' || game.state === 'menu') loop.advance(frameDelta, (dt) => scenes.fixedUpdate(dt));
     else loop.reset();
     scenes.render(loop.alpha);
