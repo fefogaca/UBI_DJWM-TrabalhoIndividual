@@ -51,7 +51,11 @@ export class LevelScene {
     this.sim.fixedUpdate(dt, input);
     for (const event of this.sim.events) {
       this.context.audio.play(event);
-      if (event === 'hurt') this.shake = SHAKE_TIME;
+      if (event === 'hurt') {
+        this.shake = SHAKE_TIME;
+        if (this.context.storage?.setting('shake') !== false) this.context.gamepad?.rumble(0.7, 220);
+      }
+      if (event === 'guardian:off') this.context.gamepad?.rumble(0.4, 400);
     }
     this.syncEcho();
 
