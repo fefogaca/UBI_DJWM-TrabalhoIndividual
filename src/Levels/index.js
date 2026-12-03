@@ -1,5 +1,6 @@
-import { level1 } from './level1.js';
-import { level2 } from './level2.js';
+import { oficina } from './oficina.js';
+import { linha } from './linha.js';
+import { torre } from './torre.js';
 
-/** Fases pela ordem em que se jogam. */
-export const LEVELS = [level1, level2];
+/** Fases pela ordem em que se jogam (dificuldade crescente). */
+export const LEVELS = [oficina, linha, torre];

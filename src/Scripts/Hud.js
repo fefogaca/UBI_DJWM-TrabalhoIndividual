@@ -31,7 +31,7 @@ export class Hud {
 
   showLevel(level, sim) {
     this.cache = {};
-    this.levelNumber.textContent = `Fase ${level.number} de 3`;
+    this.levelNumber.textContent = `Fase ${level.number} de ${level.total ?? 5}`;
     this.levelName.textContent = level.name;
     this.energy.replaceChildren(...Array.from({ length: sim.energy }, () => this.doc.createElement('span')));
     this.root.hidden = false;

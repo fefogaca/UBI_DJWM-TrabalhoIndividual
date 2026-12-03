@@ -7,9 +7,9 @@ import { SpriteView } from '../Animation/SpriteView.js';
 export const GUARDIAN = {
   halfWidth: 0.7,
   halfHeight: 0.8,
-  patrolSpeed: 1.8,
+  patrolSpeed: 1.5,
   chargeSpeed: 9,
-  vision: 9, // alcance do raio de visão (m)
+  vision: 12, // alcance do raio de visão (m)
   alertTicks: 45, // aviso antes de investir (0,75 s)
   stunTicks: 150, // atordoado depois de chocar (2,5 s)
   recoverTicks: 40,
@@ -48,12 +48,13 @@ export class Guardian {
   }
 
   /**
-   * Procura um alvo à frente com um raio horizontal à altura do peito.
+   * Procura um alvo à frente com um raio horizontal (raycast do Rapier).
    * @returns {'player'|'echo'|null}
    */
   look(targets) {
     const { x, y } = this.position;
-    this.ray.origin = { x: x + this.facing * (GUARDIAN.halfWidth + 0.05), y: y + 0.2 };
+    // À altura de uma caixa: as caixas tapam-lhe a vista.
+    this.ray.origin = { x: x + this.facing * (GUARDIAN.halfWidth + 0.05), y: y - 0.25 };
     this.ray.dir = { x: this.facing, y: 0 };
     const hit = this.world.castRay(
       this.ray, GUARDIAN.vision, true,
