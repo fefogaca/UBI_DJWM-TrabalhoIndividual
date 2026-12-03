@@ -612,6 +612,54 @@ function drawLogo() {
 /* Montagem das folhas                                                 */
 /* ------------------------------------------------------------------ */
 
+/* ------------------------------------------------------------------ */
+/* Interface                                                           */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Placa de metal rebitada para os painéis do HUD e da pausa. O CSS usa-a
+ * como border-image: os cantos (6 px, com o rebite) ficam fixos e o meio
+ * estica, por isso o centro tem de ser liso.
+ */
+function drawPanel() {
+  const c = new PixelCanvas(24, 24);
+  c.rect(0, 0, 24, 24, '#1b202c');
+  c.rect(1, 1, 22, 22, '#232a38');
+  c.hline(1, 22, 1, '#3c4456'); // luz por cima
+  c.vline(1, 1, 22, '#323a4c');
+  c.hline(1, 22, 22, '#151922'); // sombra por baixo
+  c.vline(22, 1, 22, '#181c26');
+  for (const [x, y] of [[3, 3], [19, 3], [3, 19], [19, 19]]) {
+    c.rect(x, y, 2, 2, '#56607a');
+    c.set(x, y, '#8a94ab');
+    c.set(x + 1, y + 1, '#2c3242');
+  }
+  c.rect(6, 6, 12, 12, '#232a38');
+  return c;
+}
+
+/** Faixa de aviso amarela e preta (repete na horizontal). */
+function drawStripe() {
+  const c = new PixelCanvas(8, 4);
+  for (let y = 0; y < 4; y += 1) {
+    for (let x = 0; x < 8; x += 1) c.set(x, y, (x + y) % 8 < 4 ? '#f5c542' : '#1b1d24');
+  }
+  return c;
+}
+
+/** Prancheta com uma ordem de trabalho: o ícone do objetivo. */
+function drawObjectiveIcon() {
+  const c = new PixelCanvas(10, 12);
+  c.rect(1, 1, 8, 11, '#c9d3e3');
+  c.rect(2, 2, 6, 9, '#e9ecf4');
+  c.rect(3, 0, 4, 2, '#f08a3c');
+  c.hline(3, 6, 4, '#56607a');
+  c.hline(3, 6, 6, '#56607a');
+  c.hline(3, 5, 8, '#56607a');
+  c.outline(OUTLINE);
+  return c;
+}
+
 const generated = [];
 
 function sheet(name, drawFrame) {
@@ -658,6 +706,9 @@ sheet('tiles', drawTile);
 drawBackWall().save(join(OUT, IMAGES.backWall));
 drawBackFar().save(join(OUT, IMAGES.backFar));
 drawLogo().save(join(OUT, IMAGES.logo));
+drawPanel().save(join(OUT, IMAGES.uiPanel));
+drawStripe().save(join(OUT, IMAGES.uiStripe));
+drawObjectiveIcon().save(join(OUT, IMAGES.uiObjective));
 
 // Favicon: o capacete de Íris, ampliado.
 const favicon = new PixelCanvas(32, 32);

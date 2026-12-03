@@ -54,6 +54,10 @@ export const IMAGES = {
   backWall: 'bg-wall.png', // 64×64, repetível nas duas direções
   backFar: 'bg-far.png', // 256×128, repetível na horizontal
   logo: 'logo.png',
+  // Interface: placa de metal (9-slice, cantos de 6 px), faixa de aviso e ícone do objetivo.
+  uiPanel: 'ui-panel.png',
+  uiStripe: 'ui-stripe.png',
+  uiObjective: 'ui-objective.png',
 };
 
 /** Índice de um frame pelo nome. */
