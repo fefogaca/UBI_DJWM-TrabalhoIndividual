@@ -36,6 +36,9 @@ export class Echo {
 
   update() {
     const frame = this.playback.advance();
+    // Se o Eco esteve parado muito tempo, o Rapier adormece o corpo e o
+    // collider deixa de o seguir. Acordamo-lo sempre, por precaução.
+    this.body.wakeUp();
     this.body.setNextKinematicTranslation({ x: frame.x, y: frame.y });
     this.facing = frame.facing;
     if (this.playback.finished) this.state = this.onPlate ? 'hold' : 'idle';
