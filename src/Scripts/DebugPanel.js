@@ -34,6 +34,13 @@ export class DebugPanel {
     this.lastText = '';
     this.scene = null;
     this.bind();
+    // Em ecrãs táteis o painel começa encolhido, para não tapar o jogo.
+    if (globalThis.matchMedia?.('(pointer: coarse)').matches) this.toggleCollapsed(true);
+  }
+
+  toggleCollapsed(collapsed = !this.root.classList.contains('collapsed')) {
+    this.root.classList.toggle('collapsed', collapsed);
+    this.doc.getElementById('debug-collapse').setAttribute('aria-expanded', String(!collapsed));
   }
 
   bind() {
@@ -61,10 +68,7 @@ export class DebugPanel {
     this.root.querySelectorAll('[data-debug-action]').forEach((button) => {
       button.addEventListener('click', () => run[button.dataset.debugAction]());
     });
-    this.doc.getElementById('debug-collapse').addEventListener('click', () => {
-      this.root.classList.toggle('collapsed');
-      this.doc.getElementById('debug-collapse').setAttribute('aria-expanded', String(!this.root.classList.contains('collapsed')));
-    });
+    this.doc.getElementById('debug-collapse').addEventListener('click', () => this.toggleCollapsed());
     this.bindDrag();
     // Um clique no painel não pode deixar o foco num botão: o Espaço do salto carregava nele outra vez.
     this.root.addEventListener('click', (event) => event.target.closest('button')?.blur());
