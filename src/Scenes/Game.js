@@ -11,7 +11,7 @@ const ECHO_LABEL = {
   holding: 'a segurar uma placa',
 };
 
-const FOCUSABLE = 'button:not([disabled]), input';
+const FOCUSABLE = 'button:not([disabled]), input, a[href]';
 const KONAMI = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'KeyB', 'KeyA'];
 
 export function formatTime(seconds) {
@@ -274,7 +274,8 @@ export class Game {
       play: () => { this.runTime = 0; this.startLevel(Math.min(this.storage.unlocked, LEVELS.length) - 1); },
       levels: () => this.show('levels', { push: true }),
       howto: () => this.show('howto', { push: true }),
-      credits: () => this.show('credits', { push: this.state !== 'complete' }),
+      // Também se abre na vitória final: empilha sempre, para o Voltar regressar a esse ecrã.
+      credits: () => this.show('credits', { push: true }),
       back: () => this.back(),
       resume: () => this.resume(),
       restart: () => this.restartLevel(),
