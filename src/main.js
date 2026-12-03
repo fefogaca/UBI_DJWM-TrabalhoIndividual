@@ -1,4 +1,8 @@
 import * as THREE from 'three';
+// Chakra Petch (OFL-1.1), servida com o jogo: só o alfabeto latino e os pesos usados.
+import '@fontsource/chakra-petch/latin-400.css';
+import '@fontsource/chakra-petch/latin-500.css';
+import '@fontsource/chakra-petch/latin-700.css';
 import { initPhysics, FIXED_TIMESTEP } from './Scripts/Physics.js';
 import { FixedStepLoop } from './Scripts/FixedStepLoop.js';
 import { Input } from './Scripts/Input.js';
@@ -35,7 +39,7 @@ async function boot() {
     onRestart: () => game?.onRestartKey(),
   });
 
-  const scenes = new SceneManager({ renderer, input, hud, audio, textures });
+  const scenes = new SceneManager({ renderer, input, hud, audio, textures, storage });
   game = new Game({ scenes, input, hud, audio, storage, loop });
   scenes.change((context) => new MenuBackdrop(context));
   game.show('menu');
