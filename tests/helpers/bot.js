@@ -102,6 +102,18 @@ export class Bot {
     return this;
   }
 
+  /** Grava um Eco: E no terminal, executa `moves` e E outra vez. */
+  record(moves) {
+    const prompt = this.sim.prompt();
+    if (!prompt?.includes('gravar')) throw new Error(`Sem terminal em ${this.where()} (prompt: ${prompt})`);
+    this.press();
+    if (!this.sim.recorder.recording) throw new Error(`Gravação não começou em ${this.where()}`);
+    moves(this);
+    this.press();
+    if (!this.sim.echo) throw new Error(`Eco não foi criado em ${this.where()}`);
+    return this;
+  }
+
   release() {
     if (this.sim.player.grab) this.press();
     return this;

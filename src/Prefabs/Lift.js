@@ -10,7 +10,7 @@ import { SpriteView } from '../Animation/SpriteView.js';
  * Quem está por cima é transportado (ver LevelSimulation.carryFor).
  */
 export class Lift {
-  constructor(world, { x, y, width = 3, dx = 0, dy = 4, speed = 2.5, mode = 'signal', requires = [], pause = 1, offsetY = 0 }) {
+  constructor(world, { x, y, width = 3, dx = 0, dy = 4, speed = 2.5, mode = 'signal', requires = [], pause = 1, offsetY = 0, startAt = 0 }) {
     this.width = width;
     this.halfWidth = width / 2;
     this.halfHeight = 0.25;
@@ -22,13 +22,17 @@ export class Lift {
     this.mode = mode;
     this.requires = requires;
     this.pause = pause;
-    this.progress = 0; // 0 = início, 1 = fim
-    this.direction = 1;
+    // startAt = 1 começa no fim do percurso (para desencontrar plataformas).
+    this.progress = startAt; // 0 = início, 1 = fim
+    this.direction = startAt >= 1 ? -1 : 1;
     this.wait = 0;
     this.delta = { x: 0, y: 0 };
-    this.position = { ...this.start };
+    this.position = {
+      x: this.start.x + (this.end.x - this.start.x) * this.progress,
+      y: this.start.y + (this.end.y - this.start.y) * this.progress,
+    };
     this.body = world.createRigidBody(
-      RAPIER.RigidBodyDesc.kinematicPositionBased().setTranslation(this.start.x, this.start.y),
+      RAPIER.RigidBodyDesc.kinematicPositionBased().setTranslation(this.position.x, this.position.y),
     );
     this.collider = world.createCollider(RAPIER.ColliderDesc.cuboid(this.halfWidth, this.halfHeight), this.body);
   }
