@@ -205,6 +205,10 @@ const ROWS = [
   ['Última subida. Sem pressa: as plataformas voltam sempre.', 'Last climb. No rush: the platforms always come back.', 'Última subida. Sin prisa: las plataformas siempre vuelven.'],
   ['Uma caixa não chega para subir. Empurra as duas para o fosso, uma por cima da outra.', 'One crate is not enough to climb. Push both into the pit, one on top of the other.', 'Una caja no basta para subir. Empuja las dos al foso, una encima de la otra.'],
 
+  // Telemóvel na vertical
+  ['Vira o aparelho para a horizontal', 'Turn your device sideways', 'Gira el dispositivo en horizontal'],
+  ['O jogo precisa do ecrã deitado para se ver bem.', 'The game needs a landscape screen to look right.', 'El juego necesita la pantalla en horizontal para verse bien.'],
+
   // Depuração
   ['Depuração', 'Debug', 'Depuración'],
   ['Painel de depuração', 'Debug panel', 'Panel de depuración'],
