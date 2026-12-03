@@ -4,7 +4,20 @@
  * a funcionar só em memória.
  */
 const KEY = 'fabrica-dos-ecos.v1';
-const DEFAULTS = { unlocked: 1, best: {}, volume: 0.7, muted: false };
+const DEFAULTS = {
+  unlocked: 1,
+  best: {},
+  volume: 0.7,
+  muted: false,
+  // Definições do menu de pausa.
+  music: 0.8,
+  sfx: 1,
+  timer: false,
+  hints: true,
+  zoom: 'normal',
+  shake: true,
+  reducedMotion: false,
+};
 
 export class Storage {
   constructor(backend = globalThis.localStorage) {
@@ -44,4 +57,15 @@ export class Storage {
   set volume(value) { this.data.volume = Math.min(1, Math.max(0, value)); this.save(); }
   get muted() { return this.data.muted; }
   set muted(value) { this.data.muted = Boolean(value); this.save(); }
+
+  /** Lê uma definição (música, cronómetro, zoom...). */
+  setting(key) {
+    return this.data[key];
+  }
+
+  /** Muda uma definição e grava logo. */
+  setSetting(key, value) {
+    this.data[key] = value;
+    this.save();
+  }
 }
