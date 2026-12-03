@@ -1,11 +1,15 @@
-# Integração contínua: testes e build em cada push para dev e em cada PR para main.
+# Integração contínua: corre em cada push para dev e em cada PR.
+# Três verificações independentes, em paralelo:
+#   testes  física, depuração e as cinco fases jogadas do início ao fim por um bot
+#   arte    a pixel art gerada por código tem de ser igual à que está no repositório
+#   build   a build de produção passa as verificações de publicação e fica como artefacto
 name: CI
 
 on:
   push:
     branches: [dev]
   pull_request:
-    branches: [main]
+    branches: [main, dev]
 
 permissions:
   contents: read
@@ -15,7 +19,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  test-build:
+  testes:
+    name: Testes e fases jogadas pelo bot
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -24,5 +29,35 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npm test
+      - run: npm test -- --test-reporter=spec
+
+  arte:
+    name: Pixel art reproduzível
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      # Falha se alguém mudou o gerador sem voltar a gerar os PNG (ou o contrário).
+      - run: npm run check:assets
+
+  build:
+    name: Build de produção
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
       - run: npm run build
+      - run: npm run check:build
+      - uses: actions/upload-artifact@v5
+        with:
+          name: jogo-dist
+          path: dist
+          retention-days: 7
