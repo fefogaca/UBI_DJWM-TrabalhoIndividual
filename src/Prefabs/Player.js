@@ -72,9 +72,14 @@ export class Player {
 
     this.justLanded = !wasGrounded && this.mover.grounded;
     this.state = this.computeState(dx, desiredX);
+    this.tickTimers();
+    return { dx, dy };
+  }
+
+  /** Conta o tempo do dano e do piscar (também a voar, senão ficava invisível). */
+  tickTimers() {
     if (this.hurtTicks > 0) this.hurtTicks -= 1;
     if (this.invulnerableTicks > 0) this.invulnerableTicks -= 1;
-    return { dx, dy };
   }
 
   computeState(dx, desiredX) {

@@ -33,6 +33,21 @@ test('a voar, a Íris sobe e atravessa o mapa sem gravidade', () => {
   }
 });
 
+test('levar dano a voar não deixa a Íris invisível para sempre', () => {
+  const sim = new LevelSimulation(LEVELS[0]);
+  try {
+    sim.debug.fly = true;
+    sim.hurt('hazard');
+    assert.equal(sim.energy, 4);
+    for (let i = 0; i < 300; i += 1) sim.fixedUpdate(DT, idle);
+    assert.equal(sim.player.invulnerableTicks, 0);
+    assert.equal(sim.player.hurtTicks, 0);
+    assert.equal(sim.pendingRespawn, 0);
+  } finally {
+    sim.dispose();
+  }
+});
+
 test('invencível: o dano não tira energia, mas a queda volta ao ponto seguro', () => {
   const sim = new LevelSimulation(LEVELS[0]);
   try {
