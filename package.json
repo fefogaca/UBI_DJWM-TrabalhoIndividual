@@ -1,0 +1,21 @@
+{
+  "name": "a-fabrica-dos-ecos",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Jogo de plataformas 2D com Three.js e Rapier 2D (UBI — Desenvolvimento de Jogos Web e Móveis).",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "preview:pages": "vite preview --base /UBI_DJWM-TrabalhoIndividual/",
+    "test": "node --test tests/"
+  },
+  "dependencies": {
+    "@dimforge/rapier2d-compat": "0.21.0",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "vite": "8.4.1"
+  }
+}

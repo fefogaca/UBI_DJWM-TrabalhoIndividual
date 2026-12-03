@@ -1,0 +1,7 @@
+# Dependências e build
+node_modules/
+dist/
+
+# Sistema e ferramentas locais
+.DS_Store
+.maestri/
