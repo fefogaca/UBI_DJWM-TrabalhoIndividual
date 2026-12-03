@@ -83,4 +83,36 @@ export function routeTorre(bot) {
   bot.walkTo(115).waitUntil((s) => s.lifts[1].progress === 1, 900, 'topo').jumpTo(118.5).finish();
 }
 
-export const ROUTES = { oficina: routeOficina, linha: routeLinha, torre: routeTorre };
+export function routeArmazem(bot) {
+  // A · Eco na placa da primeira porta
+  bot.wait(10).walkTo(6.5).record((b) => b.walkTo(10.5));
+  bot.waitUntil((s) => s.doors[0].open, 300, 'porta A').walkTo(21.3);
+  // B · torre de caixas: a da direita cai no fosso, a da esquerda cai em cima
+  bot.jumpTo(24.9).approachCrate(1).grab().moveCrateTo(29.6).release().wait(30);
+  bot.jumpTo(22.4).approachCrate(0).grab().moveCrateTo(29.6).release().wait(30);
+  bot.jumpTo(29.5).jumpTo(31.5);
+  // C · o Eco antigo bloqueia a porta: gravar um novo liberta a placa
+  bot.walkTo(38.5).record((b) => b.wait(15));
+  bot.waitUntil((s) => s.doors[1].open, 300, 'porta C').walkTo(49.5);
+  // D · Eco com espera, caixa e Íris no elevador
+  bot.walkTo(51.5).waitUntil((s) => s.player.grounded, 60);
+  bot.record((b) => b.wait(210).walkTo(53.5));
+  bot.approachCrate(2).grab().moveCrateTo(59.7).release();
+  bot.walkTo(58.7).waitUntil((s) => s.lifts[0].progress === 1, 600, 'elevador D');
+  bot.approachCrate(2).grab().moveCrateTo(69.6).release();
+  bot.jumpTo(69.3).jumpTo(71.5).walkTo(77.3);
+  // E · plataforma sobre o fosso
+  bot.waitUntil((s) => s.lifts[1].progress === 0 && s.lifts[1].wait > 0, 900, 'plataforma');
+  bot.walkTo(79.5).waitUntil((s) => s.lifts[1].progress === 1, 900, 'fim da plataforma').walkTo(89.5);
+  // F · eclusa: o Eco pisa a placa e sai dela
+  bot.walkTo(95.5).waitUntil((s) => s.player.grounded, 60).walkTo(95.5);
+  bot.record((b) => b.walkTo(98.5).wait(150).walkTo(95.5));
+  bot.waitUntil((s) => s.doors[2].open, 200, 'porta 4').walkTo(104);
+  bot.waitUntil((s) => s.doors[3].open, 400, 'porta 5').walkTo(108.6).jumpTo(113.6);
+  // G · elevador de serviço e saltos
+  bot.waitUntil((s) => s.lifts[2].progress === 0 && s.lifts[2].wait > 0, 900, 'elevador G');
+  bot.walkTo(115.9).waitUntil((s) => s.lifts[2].progress === 1, 900, 'topo').walkTo(119.5);
+  bot.walkTo(120.5).jumpTo(123.8).jumpTo(127.4).jumpTo(130.3).finish();
+}
+
+export const ROUTES = { oficina: routeOficina, linha: routeLinha, armazem: routeArmazem, torre: routeTorre };
