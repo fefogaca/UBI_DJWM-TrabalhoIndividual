@@ -97,20 +97,27 @@ html, body {
 .hud-level span { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.12em; }
 .hud-level strong { font-size: 17px; }
 .hud-echo {
-  margin-left: auto;
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 0 4px;
+  gap: 10px;
+  width: max-content;
+  margin: 6px 0 0 -4px;
+  padding: 0 6px 0 2px;
   font-size: 14px;
   font-variant-numeric: tabular-nums;
+  color: var(--muted);
 }
-.echo-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--muted); }
+.hud-echo:not([data-mode='none']) { color: var(--text); }
+.hud-echo[hidden] { display: none; }
+/* Luz quadrada, como os LED das máquinas do jogo. */
+.echo-dot { width: 8px; height: 8px; border-radius: 0; background: #56607a; box-shadow: 0 0 0 2px #1b202c; }
+.echo-bar { display: none; width: 64px; height: 4px; background: rgba(233, 236, 244, 0.12); }
+.echo-bar span { display: block; height: 100%; background: var(--red); }
+.hud-echo[data-mode='recording'] .echo-bar { display: block; }
 .hud-echo[data-mode='recording'] .echo-dot { background: var(--red); animation: blink 0.6s steps(2) infinite; }
 .hud-echo[data-mode='replaying'] .echo-dot,
 .hud-echo[data-mode='waiting'] .echo-dot { background: var(--cyan); }
 .hud-echo[data-mode='holding'] .echo-dot { background: var(--green); }
-.hud-echo[data-mode='unavailable'] { opacity: 0.55; }
 
 .hud-objective {
   margin-top: 8px;
@@ -125,12 +132,12 @@ html, body {
 }
 
 .hud-timer {
-  margin-left: auto;
-  padding: 0 4px;
+  align-self: flex-end;
+  padding: 0 0 1px;
   font-size: 15px;
+  color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
-.hud-timer:not([hidden]) + .hud-echo { margin-left: 0; }
 /* Objetivo novo: o texto entra por uma janela que se abre da esquerda. */
 .hud-objective.changed #hud-objective { animation: objective 0.7s cubic-bezier(0.22, 1, 0.36, 1); }
 .hud-objective.changed .objective-icon { animation: objective-icon 0.7s cubic-bezier(0.22, 1, 0.36, 1); }
@@ -751,3 +758,6 @@ body:not([data-state='playing']) #touch { display: none; }
   .screen { padding: 16px max(20px, 5vw); align-items: flex-start; }
   .panel h2, .screen-title { margin-bottom: 10px; font-size: 24px; }
 }
+
+.credit-link { color: var(--cyan); text-decoration: none; border-bottom: 1px solid rgba(95, 225, 240, 0.4); }
+.credit-link:hover, .credit-link:focus-visible { color: #fff; border-color: #fff; outline: none; }
