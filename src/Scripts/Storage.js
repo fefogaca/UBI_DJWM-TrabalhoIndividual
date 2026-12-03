@@ -17,6 +17,7 @@ const DEFAULTS = {
   zoom: 'normal',
   shake: true,
   reducedMotion: false,
+  debug: false,
 };
 
 export class Storage {
@@ -41,11 +42,17 @@ export class Storage {
 
   get unlocked() { return this.data.unlocked; }
 
-  /** Regista a conclusão de uma fase (desbloqueia a seguinte e guarda o melhor tempo). */
+  /** Regista a conclusão de uma fase (desbloqueia a seguinte e guarda o melhor tempo, se houver). */
   complete(levelNumber, seconds, total) {
     this.data.unlocked = Math.min(total, Math.max(this.data.unlocked, levelNumber + 1));
     const best = this.data.best[levelNumber];
-    if (!best || seconds < best) this.data.best[levelNumber] = Math.round(seconds * 10) / 10;
+    if (seconds !== null && (!best || seconds < best)) this.data.best[levelNumber] = Math.round(seconds * 10) / 10;
+    this.save();
+  }
+
+  /** Batota do modo de depuração e do código secreto: abre todas as fases. */
+  unlockAll(total) {
+    this.data.unlocked = total;
     this.save();
   }
 

@@ -12,6 +12,7 @@ const BINDINGS = {
   left: ['ArrowLeft', 'KeyA'],
   right: ['ArrowRight', 'KeyD'],
   jump: ['Space', 'ArrowUp', 'KeyW'],
+  down: ['ArrowDown', 'KeyS'],
   interact: ['KeyE'],
   pause: ['Escape', 'KeyP'],
   restart: ['KeyR'],
@@ -33,6 +34,7 @@ export class Input {
     this.virtual = new Set();
     /** Direção do comando (analógico ou cruzeta), escrita pelo GamepadInput. */
     this.padMoveX = 0;
+    this.padMoveY = 0;
     /** Quando falso, o teclado não chega ao jogo (menus abertos). */
     this.enabled = true;
 
@@ -72,8 +74,15 @@ export class Input {
     return keys || this.padMoveX;
   }
 
-  setPadMove(direction) {
-    this.padMoveX = this.enabled ? direction : 0;
+  /** Direção vertical (só conta no voo de depuração): 1 sobe, -1 desce. */
+  get moveY() {
+    const keys = (this.isDown('jump') ? 1 : 0) - (this.isDown('down') ? 1 : 0);
+    return keys || this.padMoveY;
+  }
+
+  setPadMove(directionX, directionY = 0) {
+    this.padMoveX = this.enabled ? directionX : 0;
+    this.padMoveY = this.enabled ? directionY : 0;
   }
 
   /** Pedido de salto ou interação vindo de um botão de comando. */
@@ -98,7 +107,7 @@ export class Input {
 
   /** Estado instantâneo para um passo físico (consome os pedidos). */
   sample() {
-    const state = { moveX: this.moveX, jump: this.jumpRequested, interact: this.interactRequested };
+    const state = { moveX: this.moveX, moveY: this.moveY, jump: this.jumpRequested, interact: this.interactRequested };
     this.jumpRequested = false;
     this.interactRequested = false;
     return state;
@@ -108,6 +117,7 @@ export class Input {
     this.pressed.clear();
     this.virtual.clear();
     this.padMoveX = 0;
+    this.padMoveY = 0;
     this.jumpRequested = false;
     this.interactRequested = false;
   }

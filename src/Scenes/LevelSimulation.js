@@ -19,6 +19,7 @@ import { Sign } from '../Prefabs/Sign.js';
 import { Wire } from '../Prefabs/Wire.js';
 
 export const MAX_ENERGY = 5;
+const FLY_SPEED = 9; // m/s no voo de depuração
 const RESPAWN_DELAY_TICKS = 36; // tempo da animação de dano antes de reaparecer
 const INVULNERABLE_TICKS = 90;
 const MIN_ECHO_TICKS = 12; // gravações mais curtas são ignoradas
@@ -104,6 +105,9 @@ export class LevelSimulation {
     this.recordOrigin = null;
     this.activeTerminal = null;
     this.energy = level.energy ?? MAX_ENERGY;
+    /** Opções do menu de depuração: voar sem colisões e não perder energia. */
+    // `used` fica verdadeiro assim que se usa uma delas: o tempo da fase deixa de contar como recorde.
+    this.debug = { fly: false, god: false, used: false };
     this.pendingRespawn = 0;
     this.objectiveIndex = 0;
     this.ticks = 0;
@@ -151,6 +155,7 @@ export class LevelSimulation {
     if (this.completed || this.defeated) return;
     this.events = [];
     this.ticks += 1;
+    if (this.debug.fly || this.debug.god) this.debug.used = true;
 
     this.updateDevices(dt);
     if (this.pendingRespawn === 0 && input.interact) this.interact();
@@ -223,6 +228,13 @@ export class LevelSimulation {
 
   moveActors(dt, input) {
     const { player } = this;
+    if (this.debug.fly) {
+      // Voo de depuração: mexe a Íris diretamente, a atravessar paredes.
+      this.release();
+      const { x, y } = player.position;
+      player.teleport(x + input.moveX * FLY_SPEED * dt, y + (input.moveY ?? 0) * FLY_SPEED * dt);
+      return;
+    }
     const grab = player.grab;
     const gravity = this.gravity;
 
@@ -481,6 +493,11 @@ export class LevelSimulation {
   hurt(reason) {
     const { player } = this;
     if (player.invulnerableTicks > 0 || this.pendingRespawn > 0 || this.defeated) return;
+    if (this.debug.god) {
+      // Invencível: sem perder energia. Cair do mapa ainda leva ao ponto seguro.
+      if (reason === 'fall') player.teleport(this.respawnPoint.x, this.respawnPoint.y);
+      return;
+    }
     this.energy -= 1;
     this.cancelRecording();
     this.release();
