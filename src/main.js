@@ -12,6 +12,8 @@ import { Storage } from './Scripts/Storage.js';
 import { AudioFx } from './Scripts/AudioFx.js';
 import { loadTextures } from './Scripts/Assets.js';
 import { GamepadInput } from './Scripts/Gamepad.js';
+import { DebugPanel } from './Scripts/DebugPanel.js';
+import { LEVELS } from './Levels/index.js';
 import { Game, MenuBackdrop } from './Scenes/Game.js';
 
 /**
@@ -50,7 +52,16 @@ async function boot() {
     back: () => game.onBackButton(),
   });
   const scenes = new SceneManager({ renderer, input, hud, audio, textures, storage, gamepad });
-  game = new Game({ scenes, input, hud, audio, storage, loop });
+  const debug = new DebugPanel({
+    actions: {
+      previous: () => game.startLevel(Math.max(0, game.levelIndex - 1)),
+      next: () => game.startLevel(Math.min(LEVELS.length - 1, game.levelIndex + 1)),
+      finish: () => scenes.current?.finishNow?.(),
+      unlockAll: () => { storage.unlockAll(LEVELS.length); game.renderLevelList(); game.renderMenu(); },
+    },
+  });
+  scenes.context.debug = debug.state;
+  game = new Game({ scenes, input, hud, audio, storage, loop, debug });
   scenes.change((context) => new MenuBackdrop(context));
   game.show('menu');
 
@@ -76,9 +87,12 @@ async function boot() {
     const frameDelta = (now - lastTime) / 1000;
     lastTime = now;
     gamepad.poll(Math.min(frameDelta, 0.1));
-    if (game.state === 'playing' || game.state === 'menu') loop.advance(frameDelta, (dt) => scenes.fixedUpdate(dt));
+    // A velocidade do tempo do painel de depuração estica ou encolhe o tempo simulado.
+    const scaled = game.state === 'playing' ? frameDelta * debug.state.timeScale : frameDelta;
+    if (game.state === 'playing' || game.state === 'menu') loop.advance(scaled, (dt) => scenes.fixedUpdate(dt));
     else loop.reset();
     scenes.render(loop.alpha);
+    debug.update(scenes.current, frameDelta);
   });
 }
 
