@@ -205,6 +205,15 @@
       <div class="panel wide settings">
         <h2>Definições</h2>
 
+        <h3>Idioma</h3>
+        <div class="setting-row language-row">
+          <div class="segmented language" role="radiogroup" aria-label="Idioma">
+            <button type="button" role="radio" data-setting="language" data-value="pt" lang="pt-PT"><img class="flag" src="./src/assets/sprites/flag-pt.png" width="24" height="16" alt="" />Português</button>
+            <button type="button" role="radio" data-setting="language" data-value="en" lang="en-GB"><img class="flag" src="./src/assets/sprites/flag-gb.png" width="24" height="16" alt="" />English</button>
+            <button type="button" role="radio" data-setting="language" data-value="es" lang="es-ES"><img class="flag" src="./src/assets/sprites/flag-es.png" width="24" height="16" alt="" />Español</button>
+          </div>
+        </div>
+
         <h3>Som</h3>
         <div class="setting-row"><span>Som</span><button type="button" class="switch" role="switch" data-action="mute" aria-pressed="false"></button></div>
         <label class="setting-row"><span>Volume geral</span><input type="range" min="0" max="100" step="5" data-role="volume" /></label>
@@ -255,7 +264,7 @@
     <section id="victory" class="screen dim" hidden>
       <div class="panel">
         <h2>A fábrica voltou a trabalhar</h2>
-        <p>O guardião está desligado e as três secções têm energia outra vez. Os ecos de Íris continuam a segurar os circuitos.</p>
+        <p>O guardião está desligado e todas as secções têm energia outra vez. Os ecos de Íris continuam a segurar os circuitos.</p>
         <dl class="stats">
           <dt>Tempo total</dt><dd id="victory-time">0:00</dd>
         </dl>
