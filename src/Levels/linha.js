@@ -6,7 +6,7 @@ const map = new MapBuilder(150, 16).frame();
 
 // a > primeiro terminal e o eco segura a placa da porta
 map.put(3, 1, 'P');
-map.sign(5, 1, 'Terminal de eco: [E] para gravar, [E] outra vez para parar. O Eco repete o que fizeres.');
+map.sign(5, 1, 'Terminal de eco: [interact] para gravar e outra vez para parar. O Eco repete o que fizeres.');
 map.put(8, 1, 'T');
 map.put(12, 1, 'a');
 map.fill(18, 5, 5, 10);

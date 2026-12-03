@@ -1,3 +1,5 @@
+import { renderGlyphs, onDeviceChange } from './Glyphs.js';
+
 const ECHO_TEXT = {
   unavailable: 'Sem terminal',
   none: 'Eco: nenhum',
@@ -6,17 +8,6 @@ const ECHO_TEXT = {
   waiting: 'Eco: parado',
   holding: 'Eco: a segurar placa',
 };
-
-// escreve as teclas entre colchetes como <kbd> sem innerHTML
-function renderKeys(target, text, doc) {
-  const parts = text.split(/\[([^\]]+)\]/);
-  target.replaceChildren(...parts.map((part, i) => {
-    if (i % 2 === 0) return doc.createTextNode(part);
-    const key = doc.createElement('kbd');
-    key.textContent = part;
-    return key;
-  }));
-}
 
 // atualiza o hud a partir da simulação e só mexe no dom quando muda
 export class Hud {
@@ -36,6 +27,8 @@ export class Hud {
     this.doc = doc;
     // opções > cronômetro e placas de dica
     this.options = { timer: false, hints: true };
+    // trocou de teclado pra controle ou toque então redesenha as dicas
+    onDeviceChange(() => { delete this.cache.prompt; delete this.cache.sign; });
     this.cache = {};
   }
 
@@ -93,8 +86,8 @@ export class Hud {
     const prompt = held ? null : sim.prompt();
     this.set('prompt', prompt, (text) => {
       this.prompt.classList.toggle('show', Boolean(text));
-      // tecla desenhada seguida da ação
-      if (text) renderKeys(this.prompt, text.replace(/^(\S+) · /, '[$1] '), this.doc);
+      // [interact] agarrar a caixa > ícone certo e a ação
+      if (text) renderGlyphs(this.prompt, text, this.doc);
     });
     this.timer.hidden = !this.options.timer;
     if (this.options.timer) {
@@ -104,7 +97,7 @@ export class Hud {
     const sign = this.options.hints && !held ? sim.signs.find((s) => s.isNear(sim.player.position)) : null;
     this.set('sign', sign?.text ?? null, (text) => {
       this.sign.classList.toggle('show', Boolean(text));
-      if (text) renderKeys(this.signText, text, this.doc);
+      if (text) renderGlyphs(this.signText, text, this.doc);
     });
   }
 }
