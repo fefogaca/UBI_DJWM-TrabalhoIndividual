@@ -9,7 +9,7 @@ const map = new MapBuilder(176, 16).frame();
 
 // A · arranque: degraus para aprender o salto.
 map.put(3, 1, 'P');
-map.sign(6, 1, '[A] [D] ou [←] [→] para andar, [Espaço] para saltar');
+map.sign(6, 1, '[move] para andar, [jump] para saltar');
 map.fill(12, 1, 3, 1);
 map.fill(15, 1, 3, 2);
 
@@ -19,7 +19,7 @@ map.fill(22, 0, 4, 1, '^');
 
 // C · caixa e parede alta (mais alta do que o salto).
 map.put(30, 1, 'U');
-map.sign(32, 1, '[E] ao lado da caixa: agarrar. Empurra-a até à parede e sobe por ela.');
+map.sign(32, 1, '[interact] ao lado da caixa: agarrar. Empurra-a até à parede e sobe por ela.');
 map.put(35, 1, 'C');
 map.fill(40, 1, 2, 3);
 

@@ -1,5 +1,7 @@
+import { setDevice } from './Glyphs.js';
+
 /**
- * Teclado e controlos táteis → intenções de jogo.
+ * Teclado, comandos e controlos táteis → intenções de jogo.
  *
  * O salto e a interação são guardados como "pedidos" no momento em que a tecla
  * desce e consumidos pelo passo físico seguinte (`sample`). Se nesse passo não
@@ -29,6 +31,8 @@ export class Input {
     this.interactRequested = false;
     /** Teclas virtuais (botões táteis ou piloto automático). */
     this.virtual = new Set();
+    /** Direção do comando (analógico ou cruzeta), escrita pelo GamepadInput. */
+    this.padMoveX = 0;
     /** Quando falso, o teclado não chega ao jogo (menus abertos). */
     this.enabled = true;
 
@@ -42,6 +46,7 @@ export class Input {
   }
 
   onKeyDown(event) {
+    setDevice('keyboard');
     if (!GAME_KEYS.has(event.code)) return;
     if (BINDINGS.pause.includes(event.code)) {
       event.preventDefault();
@@ -63,7 +68,19 @@ export class Input {
 
   /** Direção horizontal pedida: -1, 0 ou 1. */
   get moveX() {
-    return (this.isDown('right') ? 1 : 0) - (this.isDown('left') ? 1 : 0);
+    const keys = (this.isDown('right') ? 1 : 0) - (this.isDown('left') ? 1 : 0);
+    return keys || this.padMoveX;
+  }
+
+  setPadMove(direction) {
+    this.padMoveX = this.enabled ? direction : 0;
+  }
+
+  /** Pedido de salto ou interação vindo de um botão de comando. */
+  request(action) {
+    if (!this.enabled) return;
+    if (action === 'jump') this.jumpRequested = true;
+    if (action === 'interact') this.interactRequested = true;
   }
 
   /** Pressão virtual (tátil ou piloto automático). */
@@ -90,6 +107,7 @@ export class Input {
   clear() {
     this.pressed.clear();
     this.virtual.clear();
+    this.padMoveX = 0;
     this.jumpRequested = false;
     this.interactRequested = false;
   }

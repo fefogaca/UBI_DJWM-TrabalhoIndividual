@@ -1,3 +1,5 @@
+import { renderGlyphs, onDeviceChange } from './Glyphs.js';
+
 const ECHO_TEXT = {
   unavailable: 'Sem terminal',
   none: 'Eco: nenhum',
@@ -6,20 +8,6 @@ const ECHO_TEXT = {
   waiting: 'Eco: parado',
   holding: 'Eco: a segurar placa',
 };
-
-/**
- * Escreve um texto com as teclas marcadas entre parênteses retos ("[E] para
- * gravar") como elementos <kbd>, sem usar innerHTML.
- */
-function renderKeys(target, text, doc) {
-  const parts = text.split(/\[([^\]]+)\]/);
-  target.replaceChildren(...parts.map((part, i) => {
-    if (i % 2 === 0) return doc.createTextNode(part);
-    const key = doc.createElement('kbd');
-    key.textContent = part;
-    return key;
-  }));
-}
 
 /** Atualiza o HUD (DOM) a partir do estado da simulação. Só mexe no DOM quando algo muda. */
 export class Hud {
@@ -39,6 +27,8 @@ export class Hud {
     this.doc = doc;
     // Opções das definições: cronómetro visível e placas de dica.
     this.options = { timer: false, hints: true };
+    // Mudar de teclado para comando (ou toque) volta a desenhar as dicas.
+    onDeviceChange(() => { delete this.cache.prompt; delete this.cache.sign; });
     this.cache = {};
   }
 
@@ -96,8 +86,8 @@ export class Hud {
     const prompt = held ? null : sim.prompt();
     this.set('prompt', prompt, (text) => {
       this.prompt.classList.toggle('show', Boolean(text));
-      // "E · agarrar a caixa" passa a tecla desenhada seguida da ação.
-      if (text) renderKeys(this.prompt, text.replace(/^(\S+) · /, '[$1] '), this.doc);
+      // "[interact] agarrar a caixa": a tecla ou o botão certo, seguido da ação.
+      if (text) renderGlyphs(this.prompt, text, this.doc);
     });
     this.timer.hidden = !this.options.timer;
     if (this.options.timer) {
@@ -107,7 +97,7 @@ export class Hud {
     const sign = this.options.hints && !held ? sim.signs.find((s) => s.isNear(sim.player.position)) : null;
     this.set('sign', sign?.text ?? null, (text) => {
       this.sign.classList.toggle('show', Boolean(text));
-      if (text) renderKeys(this.signText, text, this.doc);
+      if (text) renderGlyphs(this.signText, text, this.doc);
     });
   }
 }

@@ -512,11 +512,11 @@ export class LevelSimulation {
   /** Texto da ação disponível com E (ou null). */
   prompt() {
     if (this.pendingRespawn > 0) return null;
-    if (this.recorder.recording) return 'E · terminar a gravação';
-    if (this.player.grab) return 'E · largar a caixa';
-    if (this.nearTerminal()) return this.echo ? 'E · gravar um novo Eco' : 'E · gravar Eco';
-    if (this.grabbableCrate()) return 'E · agarrar a caixa';
-    if (this.nearDispenser()) return 'E · repor a caixa';
+    if (this.recorder.recording) return '[interact] terminar a gravação';
+    if (this.player.grab) return '[interact] largar a caixa';
+    if (this.nearTerminal()) return this.echo ? '[interact] gravar um novo Eco' : '[interact] gravar Eco';
+    if (this.grabbableCrate()) return '[interact] agarrar a caixa';
+    if (this.nearDispenser()) return '[interact] repor a caixa';
     return null;
   }
 
