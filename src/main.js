@@ -4,76 +4,70 @@ import { FixedStepLoop } from './Scripts/FixedStepLoop.js';
 import { Input } from './Scripts/Input.js';
 import { Hud } from './Scripts/Hud.js';
 import { SceneManager } from './Scripts/SceneManager.js';
-import { TestRoomScene } from './Scenes/TestRoomScene.js';
+import { Storage } from './Scripts/Storage.js';
+import { AudioFx } from './Scripts/AudioFx.js';
+import { loadTextures } from './Scripts/Assets.js';
+import { Game, MenuBackdrop } from './Scenes/Game.js';
 
 /**
- * Arranque: inicializa o WASM do Rapier, cria o renderer e entra na sala de teste.
- * O ciclo principal separa a física (passo fixo) do render (cada frame).
+ * Arranque: inicializa o WASM do Rapier e carrega as texturas, cria o renderer
+ * e abre o menu principal. O ciclo principal separa a física (passo fixo de
+ * 1/60 s) do render (cada frame do browser).
  */
 async function boot() {
-  const loading = document.getElementById('loading');
-  await initPhysics();
+  const [, textures] = await Promise.all([initPhysics(), loadTextures()]);
 
   const container = document.getElementById('game');
   const renderer = new THREE.WebGLRenderer({ antialias: false });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.setSize(container.clientWidth, container.clientHeight);
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
   container.appendChild(renderer.domElement);
 
+  const storage = new Storage();
+  const audio = new AudioFx(storage);
   const hud = new Hud();
   const loop = new FixedStepLoop({ step: FIXED_TIMESTEP, maxFrameDelta: 0.25, maxStepsPerFrame: 5 });
-  let paused = false;
-  let lastTime = performance.now();
-
-  const setPaused = (value) => {
-    paused = value;
-    hud.setPaused(paused);
-    input.clear();
-    // Ao retomar, o tempo passado em pausa não conta para a física.
-    loop.reset();
-    lastTime = performance.now();
-  };
+  let game = null;
 
   const input = new Input({
-    onPause: () => setPaused(!paused),
-    onRestart: () => {
-      if (paused) return;
-      scenes.restart();
-      loop.reset();
-    },
+    onPause: () => game?.onPauseKey(),
+    onRestart: () => game?.onRestartKey(),
   });
 
-  const scenes = new SceneManager({ renderer, input, hud });
-  scenes.change((context) => new TestRoomScene(context));
+  const scenes = new SceneManager({ renderer, input, hud, audio, textures });
+  game = new Game({ scenes, input, hud, audio, storage, loop });
+  scenes.change((context) => new MenuBackdrop(context));
+  game.show('menu');
 
-  // Só em `npm run dev`: acesso ao estado para depuração na consola (não entra na build).
-  if (import.meta.env.DEV) window.__fabrica = { scenes, loop };
+  // Só em `npm run dev`: acesso ao estado para testes no browser (não entra na build).
+  if (import.meta.env.DEV) window.__fabrica = { game, scenes, loop, input };
 
   window.addEventListener('resize', () => {
     renderer.setSize(container.clientWidth, container.clientHeight);
     scenes.resize(container.clientWidth, container.clientHeight);
   });
 
-  // Regresso ao separador: descarta o tempo em que o jogo esteve escondido.
+  // Separador escondido: pausa o jogo e descarta o tempo em que esteve fora.
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden) {
-      loop.reset();
-      lastTime = performance.now();
-    }
+    if (document.hidden) game.pause();
+    loop.reset();
+    lastTime = performance.now();
   });
 
-  hud.show();
-  loading.hidden = true;
+  document.getElementById('loading').hidden = true;
 
+  let lastTime = performance.now();
   renderer.setAnimationLoop((now) => {
     const frameDelta = (now - lastTime) / 1000;
     lastTime = now;
-    if (!paused) loop.advance(frameDelta, (dt) => scenes.fixedUpdate(dt));
+    if (game.state === 'playing' || game.state === 'menu') loop.advance(frameDelta, (dt) => scenes.fixedUpdate(dt));
+    else loop.reset();
     scenes.render(loop.alpha);
   });
 }
 
 boot().catch((error) => {
-  document.getElementById('loading-text').textContent = 'Não foi possível iniciar o jogo.';
+  document.getElementById('loading-text').textContent = 'Não foi possível iniciar o jogo. Experimenta recarregar a página.';
   console.error(error);
 });

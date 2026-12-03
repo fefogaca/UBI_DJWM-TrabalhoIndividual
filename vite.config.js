@@ -7,6 +7,6 @@ export default defineConfig({
   build: {
     // O Rapier "compat" embute o WASM em base64 (~3,3 MB). O aviso de chunk
     // grande é esperado para esta dependência e não indica um problema.
-    chunkSizeWarningLimit: 4000,
+    chunkSizeWarningLimit: 4500,
   },
 });
