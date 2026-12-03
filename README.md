@@ -145,6 +145,6 @@ A build (`npm run build`) gera a pasta `dist/`, que é publicada no GitHub Pages
 
 ## Autor
 
-[Felipe Dourado](https://github.com/fefogaca) (53394)
+[Felipe Dourado](https://felipe.gg) (53394) · [GitHub](https://github.com/fefogaca)
 
 UBI, Universidade da Beira Interior, 2026/2027 · Docente: Prof. Nuno Filipe Alexandre Carapito
