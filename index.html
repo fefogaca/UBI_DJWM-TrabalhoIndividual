@@ -19,14 +19,14 @@
           <span id="hud-level-number">Fase 1</span>
           <strong id="hud-level-name">Oficina de Carga</strong>
         </div>
-        <div class="hud-timer" id="hud-timer" hidden>0:00</div>
-        <div class="hud-echo" id="hud-echo" data-mode="unavailable">
+        <div class="hud-timer plate" id="hud-timer" hidden>0:00</div>
+        <div class="hud-echo plate" id="hud-echo" data-mode="unavailable">
           <span class="echo-dot"></span><span id="hud-echo-text">Eco</span>
         </div>
       </div>
-      <div class="hud-objective"><span class="tag">Objetivo</span> <span id="hud-objective"></span></div>
-      <div class="hud-sign" id="hud-sign" aria-live="polite"><span class="hint-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v6M12 16.5v.5"/></svg></span><span id="hud-sign-text"></span></div>
-      <div class="hud-prompt" id="hud-prompt"></div>
+      <div class="hud-objective plate"><span class="objective-icon" aria-hidden="true"></span><span id="hud-objective"></span></div>
+      <div class="hud-sign plate" id="hud-sign" aria-live="polite"><span class="sign-icon" aria-hidden="true"></span><span id="hud-sign-text"></span></div>
+      <div class="hud-prompt plate" id="hud-prompt"></div>
     </div>
 
     <!-- Controlos táteis: só aparecem durante o jogo, em ecrãs de toque.
@@ -143,15 +143,14 @@
           </nav>
           <p class="pause-hint" data-hint="[pause] volta ao jogo"></p>
         </div>
-        <aside class="pause-card" aria-label="Estado da fase">
-          <h3 id="pause-level-name">Oficina de Carga</h3>
-          <dl class="stats">
-            <dt>Fase</dt><dd id="pause-level-number">1 de 5</dd>
-            <dt>Tempo</dt><dd id="pause-time">0:00</dd>
-            <dt>Energia</dt><dd id="pause-energy">5/5</dd>
-            <dt>Eco</dt><dd id="pause-echo">nenhum</dd>
-          </dl>
-          <p class="pause-objective"><span class="tag">Objetivo</span> <span id="pause-objective"></span></p>
+        <aside class="pause-card plate" aria-label="Estado da fase">
+          <h3><span id="pause-level-name">Oficina de Carga</span> <span class="pause-level-number" id="pause-level-number">1/5</span></h3>
+          <div class="readouts">
+            <div><span class="readout-value" id="pause-time">0:00</span><span class="readout-label">tempo</span></div>
+            <div><span class="hud-energy" id="pause-energy"></span><span class="readout-label">energia</span></div>
+            <div><span class="readout-value" id="pause-echo">nenhum</span><span class="readout-label">eco</span></div>
+          </div>
+          <p class="pause-objective"><span class="objective-icon" aria-hidden="true"></span><span id="pause-objective"></span></p>
         </aside>
       </div>
     </section>
