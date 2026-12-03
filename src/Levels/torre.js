@@ -29,7 +29,7 @@ map.fill(36, 7, 2, 2);
 map.fill(40, 7, 5, 3);
 map.put(41, 10, 'K');
 map.put(43, 10, 'T');
-map.sign(42, 10, 'O guardião vê em linha reta. Luz vermelha: vai investir. Caixas e paredes travam-no.');
+map.sign(42, 10, 'O guardião vê em linha reta. Quando a luz fica vermelha, vai investir. Caixas e paredes tapam-lhe a vista.');
 map.fill(46, 11, 3, 1);
 map.put(47, 12, 'f');
 
@@ -38,7 +38,7 @@ map.put(51, 7, 'U');
 map.put(53, 7, 'C');
 map.put(58, 7, 'e');
 map.fill(60, 7, 1, 1); // ressalto: o guardião não passa, Íris salta-o
-map.sign(62, 7, 'Bobina: com os dois relés ligados, desliga o guardião que a atravessar a investir.');
+map.sign(62, 7, 'Bobina: com os dois relés ligados, o guardião desliga-se se a atravessar a investir.');
 map.put(66, 7, '3');
 map.put(70, 7, '2');
 map.put(74, 7, '4');
