@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>A Fábrica dos Ecos</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="stylesheet" href="./src/style.css" />
+  </head>
+  <body>
+    <div id="game"></div>
+
+    <div id="hud" hidden>
+      <div class="hud-title">Sala de teste</div>
+      <div id="hud-exit" data-reached="false">Saída: por alcançar</div>
+      <div id="hud-state" class="hud-small">Estado: —</div>
+      <div class="hud-small">←/→ ou A/D mover · Espaço saltar · Esc pausa · R reiniciar</div>
+    </div>
+
+    <div id="pause" class="overlay" hidden>
+      <div class="panel">
+        <h2>Pausa</h2>
+        <p>Esc para continuar</p>
+      </div>
+    </div>
+
+    <div id="loading" class="overlay">
+      <div class="panel"><p id="loading-text">A carregar a física…</p></div>
+    </div>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
