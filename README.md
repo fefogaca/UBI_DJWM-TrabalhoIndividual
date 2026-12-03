@@ -58,15 +58,15 @@ O jogo tem três personagens, cada uma com as suas animações ([`src/Animation/
 - O **guardião** patrulha, dá o alerta quando vê alguém e investe. Se investir através de uma bobina ligada, desliga-se.
 - A fase termina quando a Íris entra na porta de saída aberta.
 
-| Ação | Teclado |
-| --- | --- |
-| Andar | `A` `D` ou `←` `→` |
-| Saltar | `Espaço`, `W` ou `↑` |
-| Interagir (gravar Eco, agarrar ou largar caixa) | `E` |
-| Pausa | `Esc` ou `P` |
-| Recomeçar a fase | `R` |
+| Ação | Teclado | Comando (Xbox / PlayStation) | Ecrã tátil |
+| --- | --- | --- | --- |
+| Andar | `A` `D` ou `←` `→` | Analógico esquerdo ou cruzeta | Cruzeta à esquerda |
+| Saltar | `Espaço`, `W` ou `↑` | A / cruz | Botão grande à direita |
+| Interagir (gravar Eco, agarrar ou largar caixa) | `E` | X / quadrado | Botão da mão |
+| Pausa | `Esc` ou `P` | Menu / Options | Botão no canto superior direito |
+| Recomeçar a fase | `R` | No menu de pausa | No menu de pausa |
 
-Em ecrãs táteis aparecem botões no ecrã com as mesmas ações. Durante as fases há placas de aviso com dicas e o objetivo atual está sempre no HUD.
+Nos menus, o comando usa a cruzeta para escolher, A / cruz para confirmar e B / círculo para voltar. As dicas no ecrã mostram sempre a tecla ou o botão do aparelho que se está a usar, e o comando vibra quando a Íris leva dano. Durante as fases há placas de aviso com dicas e o objetivo atual está sempre no HUD.
 
 ## Menus e HUD
 
