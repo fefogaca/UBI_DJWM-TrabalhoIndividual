@@ -69,7 +69,7 @@ export class GamepadInput {
     if (pressed(BUTTON.start)) this.hooks.pause();
 
     if (this.hooks.inGame()) {
-      input.setPadMove(moveX);
+      input.setPadMove(moveX, -moveY); // no controle pra cima é negativo
       if (pressed(BUTTON.south)) input.request('jump');
       if (pressed(BUTTON.west)) input.request('interact');
     } else {

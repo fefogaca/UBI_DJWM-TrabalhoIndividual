@@ -15,6 +15,7 @@ const DEFAULTS = {
   zoom: 'normal',
   shake: true,
   reducedMotion: false,
+  debug: false,
 };
 
 export class Storage {
@@ -43,7 +44,13 @@ export class Storage {
   complete(levelNumber, seconds, total) {
     this.data.unlocked = Math.min(total, Math.max(this.data.unlocked, levelNumber + 1));
     const best = this.data.best[levelNumber];
-    if (!best || seconds < best) this.data.best[levelNumber] = Math.round(seconds * 10) / 10;
+    if (seconds !== null && (!best || seconds < best)) this.data.best[levelNumber] = Math.round(seconds * 10) / 10;
+    this.save();
+  }
+
+  // cheat do debug e do código secreto que abre todas as fases
+  unlockAll(total) {
+    this.data.unlocked = total;
     this.save();
   }
 

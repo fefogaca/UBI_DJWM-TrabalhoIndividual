@@ -19,6 +19,7 @@ import { Sign } from '../Prefabs/Sign.js';
 import { Wire } from '../Prefabs/Wire.js';
 
 export const MAX_ENERGY = 5;
+const FLY_SPEED = 9; // m/s do voo de debug
 const RESPAWN_DELAY_TICKS = 36; // animação de dano antes de renascer
 const INVULNERABLE_TICKS = 90;
 const MIN_ECHO_TICKS = 12; // gravação curta demais é ignorada
@@ -101,6 +102,9 @@ export class LevelSimulation {
     this.recordOrigin = null;
     this.activeTerminal = null;
     this.energy = level.energy ?? MAX_ENERGY;
+    // opções do debug > voar e não perder energia
+    // used vira true se usar alguma e a fase não vale recorde
+    this.debug = { fly: false, god: false, used: false };
     this.pendingRespawn = 0;
     this.objectiveIndex = 0;
     this.ticks = 0;
@@ -140,6 +144,7 @@ export class LevelSimulation {
     if (this.completed || this.defeated) return;
     this.events = [];
     this.ticks += 1;
+    if (this.debug.fly || this.debug.god) this.debug.used = true;
 
     this.updateDevices(dt);
     if (this.pendingRespawn === 0 && input.interact) this.interact();
@@ -212,6 +217,13 @@ export class LevelSimulation {
 
   moveActors(dt, input) {
     const { player } = this;
+    if (this.debug.fly) {
+      // voo de debug atravessando parede
+      this.release();
+      const { x, y } = player.position;
+      player.teleport(x + input.moveX * FLY_SPEED * dt, y + (input.moveY ?? 0) * FLY_SPEED * dt);
+      return;
+    }
     const grab = player.grab;
     const gravity = this.gravity;
 
@@ -462,6 +474,11 @@ export class LevelSimulation {
   hurt(reason) {
     const { player } = this;
     if (player.invulnerableTicks > 0 || this.pendingRespawn > 0 || this.defeated) return;
+    if (this.debug.god) {
+      // invencível não perde energia mas cair do mapa ainda volta pro checkpoint
+      if (reason === 'fall') player.teleport(this.respawnPoint.x, this.respawnPoint.y);
+      return;
+    }
     this.energy -= 1;
     this.cancelRecording();
     this.release();

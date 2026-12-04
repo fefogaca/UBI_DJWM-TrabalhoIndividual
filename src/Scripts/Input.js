@@ -8,6 +8,7 @@ const BINDINGS = {
   left: ['ArrowLeft', 'KeyA'],
   right: ['ArrowRight', 'KeyD'],
   jump: ['Space', 'ArrowUp', 'KeyW'],
+  down: ['ArrowDown', 'KeyS'],
   interact: ['KeyE'],
   pause: ['Escape', 'KeyP'],
   restart: ['KeyR'],
@@ -25,6 +26,7 @@ export class Input {
     this.virtual = new Set();
     // direção do controle que o GamepadInput escreve
     this.padMoveX = 0;
+    this.padMoveY = 0;
     // false quando tem menu aberto
     this.enabled = true;
 
@@ -64,8 +66,15 @@ export class Input {
     return keys || this.padMoveX;
   }
 
-  setPadMove(direction) {
-    this.padMoveX = this.enabled ? direction : 0;
+  // vertical só pro voo de debug
+  get moveY() {
+    const keys = (this.isDown('jump') ? 1 : 0) - (this.isDown('down') ? 1 : 0);
+    return keys || this.padMoveY;
+  }
+
+  setPadMove(directionX, directionY = 0) {
+    this.padMoveX = this.enabled ? directionX : 0;
+    this.padMoveY = this.enabled ? directionY : 0;
   }
 
   // pedido de pulo ou interação vindo do controle
@@ -90,7 +99,7 @@ export class Input {
 
   // estado do momento pro passo (consome os pedidos)
   sample() {
-    const state = { moveX: this.moveX, jump: this.jumpRequested, interact: this.interactRequested };
+    const state = { moveX: this.moveX, moveY: this.moveY, jump: this.jumpRequested, interact: this.interactRequested };
     this.jumpRequested = false;
     this.interactRequested = false;
     return state;
@@ -100,6 +109,7 @@ export class Input {
     this.pressed.clear();
     this.virtual.clear();
     this.padMoveX = 0;
+    this.padMoveY = 0;
     this.jumpRequested = false;
     this.interactRequested = false;
   }
