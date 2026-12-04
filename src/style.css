@@ -38,6 +38,27 @@ html, body {
 
 [hidden] { display: none !important; }
 
+/* ---- placa de metal (hud dicas pausa) ---- */
+/* feita pelo gerador e o meio estica */
+.plate {
+  border: 12px solid transparent;
+  border-image: url('./assets/sprites/ui-panel.png') 6 fill / 12px / 0 stretch;
+  image-rendering: pixelated;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.objective-icon,
+.sign-icon {
+  flex: none;
+  display: inline-block;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+}
+.objective-icon { width: 20px; height: 24px; background-image: url('./assets/sprites/ui-objective.png'); background-size: 20px 24px; }
+/* a dica usa a mesma placa da fase */
+.sign-icon { width: 32px; height: 32px; background-image: url('./assets/sprites/props.png'); background-size: auto 32px; background-position: -448px 0; }
+
 /* ---- hud ---- */
 #hud {
   position: fixed;
@@ -79,46 +100,47 @@ html, body {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 6px 12px;
-  border-radius: 6px;
-  background: rgba(13, 16, 24, 0.75);
-  border: 1px solid var(--panel-edge);
+  padding: 0 4px;
   font-size: 14px;
   font-variant-numeric: tabular-nums;
 }
 .echo-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--muted); }
-.hud-echo[data-mode='recording'] { border-color: var(--red); }
 .hud-echo[data-mode='recording'] .echo-dot { background: var(--red); animation: blink 0.6s steps(2) infinite; }
 .hud-echo[data-mode='replaying'] .echo-dot,
 .hud-echo[data-mode='waiting'] .echo-dot { background: var(--cyan); }
 .hud-echo[data-mode='holding'] .echo-dot { background: var(--green); }
-.hud-echo[data-mode='holding'] { border-color: var(--green); }
 .hud-echo[data-mode='unavailable'] { opacity: 0.55; }
 
 .hud-objective {
-  margin-top: 10px;
-  display: inline-block;
-  padding: 6px 10px;
-  border-radius: 6px;
-  background: rgba(13, 16, 24, 0.7);
-  border: 1px solid rgba(240, 138, 60, 0.45);
+  margin-top: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 6px 0 0;
+  margin-left: -4px;
+  font-size: 15px;
+  line-height: 1.3;
+  text-shadow: none;
 }
-.hud-objective .tag { color: var(--orange); font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em; margin-right: 6px; }
 
 .hud-timer {
   margin-left: auto;
-  padding: 6px 10px;
-  border-radius: 6px;
-  background: rgba(13, 16, 24, 0.75);
-  border: 1px solid var(--panel-edge);
+  padding: 0 4px;
   font-size: 15px;
   font-variant-numeric: tabular-nums;
 }
 .hud-timer:not([hidden]) + .hud-echo { margin-left: 0; }
-.hud-objective.changed { animation: objective 1.4s ease; }
+/* objetivo novo entra abrindo da esquerda */
+.hud-objective.changed #hud-objective { animation: objective 0.7s cubic-bezier(0.22, 1, 0.36, 1); }
+.hud-objective.changed .objective-icon { animation: objective-icon 0.7s cubic-bezier(0.22, 1, 0.36, 1); }
 @keyframes objective {
-  0% { border-color: var(--yellow); background: rgba(255, 210, 63, 0.22); }
-  100% { border-color: rgba(240, 138, 60, 0.45); background: rgba(13, 16, 24, 0.7); }
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+@keyframes objective-icon {
+  0% { transform: translateY(-3px) rotate(-8deg); }
+  60% { transform: translateY(1px) rotate(3deg); }
+  100% { transform: none; }
 }
 
 /* dicas entram em cima no centro e somem esmaecendo */
@@ -129,14 +151,11 @@ html, body {
   display: flex;
   align-items: center;
   gap: 12px;
-  border-radius: 6px;
-  background: rgba(10, 12, 18, 0.86);
-  border: 1px solid rgba(233, 236, 244, 0.12);
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
   line-height: 1.4;
   text-shadow: none;
   opacity: 0;
   pointer-events: none;
+  filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.45));
   transition:
     opacity 0.35s cubic-bezier(0.22, 1, 0.36, 1),
     transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
@@ -144,7 +163,7 @@ html, body {
 .hud-sign {
   top: max(18px, env(safe-area-inset-top));
   max-width: min(560px, 60vw);
-  padding: 12px 18px 12px 14px;
+  padding: 0 8px 0 0;
   font-size: 16px;
   transform: translate(-50%, 18px);
 }
@@ -155,13 +174,11 @@ html, body {
 }
 .hud-prompt {
   bottom: 14%;
-  padding: 7px 14px 7px 8px;
+  padding: 0 6px 0 0;
   font-size: 15px;
   transform: translate(-50%, 10px);
 }
 .hud-prompt.show { opacity: 1; transform: translate(-50%, 0); }
-.hud-sign .hint-icon { flex: none; width: 22px; height: 22px; color: var(--yellow); }
-.hint-icon svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
 .hud-sign kbd, .hud-prompt kbd { font-size: 13px; }
 
 /* ---- cartão de entrada da fase ---- */
@@ -396,16 +413,30 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
 .pause-column .main-nav { margin-top: 10px; }
 .pause-column .screen-title { margin-left: 66px; }
 .pause-card {
-  width: min(340px, 40vw);
-  padding: 18px 20px;
-  border-radius: 4px;
-  background: rgba(13, 16, 24, 0.82);
-  border: 1px solid var(--panel-edge);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  position: relative;
+  width: min(360px, 40vw);
+  padding: 10px 6px 4px;
+  filter: drop-shadow(0 14px 24px rgba(0, 0, 0, 0.5));
 }
-.pause-card h3 { margin: 0 0 14px; font-size: 20px; }
-.pause-objective { margin: 16px 0 0; line-height: 1.45; color: var(--text); font-size: 15px; }
-.pause-objective .tag { display: block; margin-bottom: 4px; color: var(--orange); font-size: 12px; text-transform: uppercase; letter-spacing: 0.12em; }
+/* faixa de aviso em cima do cartão */
+.pause-card::before {
+  content: '';
+  position: absolute;
+  left: -4px;
+  right: -4px;
+  top: -14px;
+  height: 8px;
+  background: url('./assets/sprites/ui-stripe.png') repeat-x 0 0 / 16px 8px;
+  image-rendering: pixelated;
+}
+.pause-card h3 { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 0 16px; font-size: 22px; }
+.pause-level-number { font-size: 15px; font-weight: 500; color: var(--muted); font-variant-numeric: tabular-nums; }
+.readouts { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 12px; padding: 12px 0; border-block: 1px solid rgba(233, 236, 244, 0.08); }
+.readouts > div { display: flex; flex-direction: column; gap: 6px; }
+.readout-value { font-size: 20px; font-weight: 500; font-variant-numeric: tabular-nums; line-height: 26px; }
+.readout-label { font-size: 13px; color: var(--muted); }
+.readouts .hud-energy { height: 26px; align-items: flex-end; }
+.pause-objective { display: flex; gap: 10px; align-items: flex-start; margin: 14px 0 4px; line-height: 1.45; color: var(--text); font-size: 15px; }
 
 /* ---- definições ---- */
 .settings { padding-bottom: 12px; }

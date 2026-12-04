@@ -207,10 +207,17 @@ export class Game {
     const level = LEVELS[this.levelIndex];
     if (!sim) return;
     const set = (id, text) => { this.doc.getElementById(id).textContent = text; };
-    set('pause-level-number', `${level.number} de ${LEVELS.length}`);
+    set('pause-level-number', `${level.number}/${LEVELS.length}`);
     set('pause-level-name', level.name);
     set('pause-time', formatTime(sim.seconds));
-    set('pause-energy', `${sim.energy}/5`);
+    // mesmas baterias do hud
+    const energy = this.doc.getElementById('pause-energy');
+    energy.replaceChildren(...Array.from({ length: 5 }, (_, i) => {
+      const cell = this.doc.createElement('span');
+      if (i >= sim.energy) cell.className = 'empty';
+      return cell;
+    }));
+    energy.setAttribute('aria-label', `Energia ${sim.energy} de 5`);
     set('pause-echo', ECHO_LABEL[sim.echoStatus().mode] ?? '-');
     set('pause-objective', sim.objective());
   }
