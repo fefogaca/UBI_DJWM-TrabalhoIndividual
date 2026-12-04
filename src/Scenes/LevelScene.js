@@ -15,6 +15,10 @@ export class LevelScene {
     this.level = level;
     this.callbacks = callbacks;
     this.sim = new LevelSimulation(level);
+    // voo e invencível continuam ligados ao trocar de fase no debug
+    const debug = context.debug;
+    if (debug?.enabled) Object.assign(this.sim.debug, { fly: debug.fly, god: debug.god });
+    this.colliders = null;
     this.scene = new THREE.Scene();
     this.scene.background = new THREE.Color(0x0d1018);
     this.camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 50);
@@ -82,6 +86,7 @@ export class LevelScene {
     this.camera.position.y += offset.y;
     this.background.follow(this.camera);
     this.context.hud.update(this.sim);
+    this.drawColliders();
     this.context.renderer.render(this.scene, this.camera);
     // tremor só mexe na imagem e a câmera volta antes do próximo frame
     this.camera.position.x -= offset.x;
@@ -111,6 +116,43 @@ export class LevelScene {
     return { x: (Math.random() - 0.5) * strength, y: (Math.random() - 0.5) * strength };
   }
 
+  // debug > desenha as colisões do rapier por cima
+  drawColliders() {
+    const show = Boolean(this.context.debug?.enabled && this.context.debug.colliders);
+    if (!show) {
+      if (this.colliders) this.colliders.visible = false;
+      return;
+    }
+    if (!this.colliders) {
+      const material = new THREE.LineBasicMaterial({ vertexColors: true, depthTest: false, transparent: true });
+      this.colliders = new THREE.LineSegments(new THREE.BufferGeometry(), material);
+      this.colliders.renderOrder = 10;
+      this.colliders.frustumCulled = false;
+      this.scene.add(this.colliders);
+    }
+    const { vertices, colors } = this.sim.world.debugRender();
+    // rapier 2d dá (x y) e o three quer (x y z)
+    const positions = new Float32Array((vertices.length / 2) * 3);
+    for (let i = 0, j = 0; i < vertices.length; i += 2, j += 3) {
+      positions[j] = vertices[i];
+      positions[j + 1] = vertices[i + 1];
+      positions[j + 2] = 2;
+    }
+    const geometry = this.colliders.geometry;
+    geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    geometry.setAttribute('color', new THREE.BufferAttribute(colors, 4));
+    this.colliders.visible = true;
+  }
+
+  // debug > termina a fase sem ir na saída
+  finishNow() {
+    if (this.finished) return;
+    this.sim.completed = true;
+    this.sim.debug.used = true;
+    this.finished = true;
+    this.callbacks.onComplete(this.sim);
+  }
+
   // recalcula a câmera (também quando muda o zoom)
   resize(width, height) {
     const aspect = width / Math.max(height, 1);
@@ -127,6 +169,8 @@ export class LevelScene {
     for (const entity of this.sim.entities) entity.dispose?.();
     this.sim.echo?.view?.dispose();
     this.background.dispose();
+    this.colliders?.geometry.dispose();
+    this.colliders?.material.dispose();
     this.sim.dispose();
     this.scene.clear();
   }

@@ -29,6 +29,39 @@
       <div class="hud-prompt plate" id="hud-prompt"></div>
     </div>
 
+    <div id="toast" class="toast plate" role="status"></div>
+
+    <!-- painel de debug (liga nas definições) -->
+    <aside id="debug" class="debug plate" aria-label="Painel de depuração" hidden>
+      <div class="debug-head">
+        <h2>Depuração</h2>
+        <button type="button" id="debug-collapse" class="debug-collapse" aria-expanded="true" aria-label="Encolher o painel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>
+      </div>
+      <div class="debug-body">
+        <dl class="debug-readout" id="debug-readout"></dl>
+        <div class="debug-row"><span>Voar através das paredes</span><button type="button" class="switch" role="switch" data-debug-toggle="fly" aria-checked="false"></button></div>
+        <div class="debug-row"><span>Invencível</span><button type="button" class="switch" role="switch" data-debug-toggle="god" aria-checked="false"></button></div>
+        <div class="debug-row"><span>Mostrar colisões</span><button type="button" class="switch" role="switch" data-debug-toggle="colliders" aria-checked="false"></button></div>
+        <div class="debug-row"><span>Tempo</span>
+          <div class="segmented" role="radiogroup" aria-label="Velocidade do tempo">
+            <button type="button" role="radio" data-debug-speed="0.25">¼</button>
+            <button type="button" role="radio" data-debug-speed="0.5">½</button>
+            <button type="button" role="radio" data-debug-speed="1">1×</button>
+            <button type="button" role="radio" data-debug-speed="2">2×</button>
+          </div>
+        </div>
+        <div class="debug-actions">
+          <button type="button" data-debug-action="heal">Repor energia</button>
+          <button type="button" data-debug-action="exit">Ir para a saída</button>
+          <button type="button" data-debug-action="finish">Concluir fase</button>
+          <button type="button" data-debug-action="unlock">Abrir as 5 fases</button>
+          <button type="button" data-debug-action="previous">Fase anterior</button>
+          <button type="button" data-debug-action="next">Fase seguinte</button>
+        </div>
+        <p class="debug-note">A voar, <span data-hint="[jump]"></span> sobe e <kbd>S</kbd> desce.</p>
+      </div>
+    </aside>
+
     <!-- controles de toque só aparecem jogando -->
     <div id="touch" hidden>
       <div class="touch-dpad" data-role="dpad" role="group" aria-label="Andar">
@@ -179,6 +212,7 @@
         <h3>Jogo</h3>
         <div class="setting-row"><span>Cronómetro no HUD</span><button type="button" class="switch" role="switch" data-setting="timer"></button></div>
         <div class="setting-row"><span>Placas de dica</span><button type="button" class="switch" role="switch" data-setting="hints"></button></div>
+        <div class="setting-row"><span>Modo de depuração</span><button type="button" class="switch" role="switch" data-setting="debug"></button></div>
         <div class="setting-row"><span>Progresso guardado</span><button type="button" class="danger-button" data-action="reset-progress">Apagar progresso</button></div>
 
         <button type="button" data-action="back" class="back-link"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></span>Voltar</button>

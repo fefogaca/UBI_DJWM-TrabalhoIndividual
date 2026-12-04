@@ -1,0 +1,127 @@
+// painel de debug (definições > jogo)
+// voar atravessando parede ficar invencível ver colisões
+// desacelerar o tempo e pular de fase
+// nomes dos estados em português pro painel
+const SAY = {
+  idle: 'parada', run: 'a correr', jump: 'a subir', fall: 'a cair', push: 'a empurrar', grab: 'agarrada',
+  hurt: 'ferida', patrol: 'patrulha', alert: 'alerta', charge: 'investida', recover: 'a recuperar',
+  stunned: 'atordoado', off: 'desligado', unavailable: 'sem terminal', none: 'nenhum', recording: 'a gravar',
+  replaying: 'a repetir', waiting: 'parado', holding: 'a segurar placa',
+};
+const say = (state) => SAY[state] ?? state;
+
+export class DebugPanel {
+  constructor({ doc = document, actions }) {
+    this.doc = doc;
+    this.actions = actions;
+    this.state = { enabled: false, fly: false, god: false, colliders: false, timeScale: 1 };
+    this.root = doc.getElementById('debug');
+    this.readout = doc.getElementById('debug-readout');
+    this.fps = 60;
+    this.lastText = '';
+    this.scene = null;
+    this.bind();
+  }
+
+  bind() {
+    this.root.querySelectorAll('[data-debug-toggle]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const key = button.dataset.debugToggle;
+        this.state[key] = !this.state[key];
+        this.sync();
+      });
+    });
+    this.root.querySelectorAll('[data-debug-speed]').forEach((button) => {
+      button.addEventListener('click', () => {
+        this.state.timeScale = Number(button.dataset.debugSpeed);
+        this.sync();
+      });
+    });
+    const run = {
+      heal: () => { if (this.sim) this.sim.energy = 5; },
+      exit: () => this.goToExit(),
+      finish: () => this.actions.finish(),
+      previous: () => this.actions.previous(),
+      next: () => this.actions.next(),
+      unlock: () => this.actions.unlockAll(),
+    };
+    this.root.querySelectorAll('[data-debug-action]').forEach((button) => {
+      button.addEventListener('click', () => run[button.dataset.debugAction]());
+    });
+    this.doc.getElementById('debug-collapse').addEventListener('click', () => {
+      this.root.classList.toggle('collapsed');
+      this.doc.getElementById('debug-collapse').setAttribute('aria-expanded', String(!this.root.classList.contains('collapsed')));
+    });
+    // tira o foco do botão senão o espaço do pulo clicava de novo
+    this.root.addEventListener('click', (event) => event.target.closest('button')?.blur());
+  }
+
+  get sim() {
+    return this.scene?.sim ?? null;
+  }
+
+  setEnabled(enabled) {
+    this.state.enabled = enabled;
+    if (!enabled) Object.assign(this.state, { fly: false, god: false, colliders: false, timeScale: 1 });
+    this.sync();
+  }
+
+  // passa o estado pra fase e pros botões
+  sync() {
+    if (this.sim) Object.assign(this.sim.debug, { fly: this.state.fly, god: this.state.god });
+    this.root.hidden = !this.state.enabled;
+    this.root.querySelectorAll('[data-debug-toggle]').forEach((b) => {
+      b.setAttribute('aria-checked', String(this.state[b.dataset.debugToggle]));
+    });
+    this.root.querySelectorAll('[data-debug-speed]').forEach((b) => {
+      b.setAttribute('aria-checked', String(Number(b.dataset.debugSpeed) === this.state.timeScale));
+    });
+  }
+
+  // leva a íris pra frente da saída
+  goToExit() {
+    const exit = this.sim?.exit;
+    if (!exit) return;
+    this.sim.player.teleport(exit.x - 1.2, exit.y + 0.6);
+  }
+
+  // roda todo frame com a cena atual
+  update(scene, frameDelta) {
+    if (scene !== this.scene) {
+      this.scene = scene;
+      this.sync();
+    }
+    if (!this.state.enabled || !this.sim) return;
+    if (frameDelta > 0) this.fps += (1 / frameDelta - this.fps) * 0.1;
+    const rows = describe(this.sim, this.fps);
+    const text = rows.join('|');
+    if (text === this.lastText) return;
+    this.lastText = text;
+    this.readout.replaceChildren(...rows.flatMap(([label, value]) => {
+      const dt = this.doc.createElement('dt');
+      const dd = this.doc.createElement('dd');
+      dt.textContent = label;
+      dd.textContent = value;
+      return [dt, dd];
+    }));
+  }
+}
+
+// resumo da fase em pares [rótulo valor]
+export function describe(sim, fps = 60) {
+  const { player } = sim;
+  const { x, y } = player.position;
+  const v = player.mover.velocity;
+  const plates = [...sim.plates.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([id, plate]) => `${id} ${plate.pressed ? 'premida' : 'vazia'}`).join(', ') || 'nenhuma';
+  return [
+    ['posição', `${x.toFixed(2)}, ${y.toFixed(2)}`],
+    ['velocidade', `${v.x.toFixed(1)}, ${v.y.toFixed(1)}`],
+    ['estado', `${say(player.state)}${player.grounded ? ', no chão' : ''}`],
+    ['energia', `${sim.energy}/5`],
+    ['eco', say(sim.echoStatus().mode)],
+    ['placas', plates],
+    ['guardião', sim.guardian ? say(sim.guardian.state) : 'nenhum'],
+    ['saída', sim.exit?.open ? 'aberta' : 'fechada'],
+    ['tick', `${sim.ticks}, ${Math.round(fps)} fps`],
+  ];
+}

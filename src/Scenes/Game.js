@@ -12,6 +12,7 @@ const ECHO_LABEL = {
 };
 
 const FOCUSABLE = 'button:not([disabled]), input';
+const KONAMI = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'KeyB', 'KeyA'];
 
 export function formatTime(seconds) {
   const m = Math.floor(seconds / 60);
@@ -22,13 +23,14 @@ export function formatTime(seconds) {
 // fluxo do jogo > menus pausa fim de fase vitória e derrota
 // as telas são dom e as fases são cenas three no SceneManager
 export class Game {
-  constructor({ scenes, input, hud, audio, storage, loop, doc = document }) {
+  constructor({ scenes, input, hud, audio, storage, loop, debug = null, doc = document }) {
     this.scenes = scenes;
     this.input = input;
     this.hud = hud;
     this.audio = audio;
     this.storage = storage;
     this.loop = loop;
+    this.debug = debug;
     this.doc = doc;
     this.levelIndex = 0;
     this.runTime = 0;
@@ -172,7 +174,8 @@ export class Game {
   completeLevel(sim) {
     const level = LEVELS[this.levelIndex];
     this.runTime += sim.seconds;
-    this.storage.complete(level.number, sim.seconds, LEVELS.length);
+    // usou debug então abre a próxima mas não vale recorde
+    this.storage.complete(level.number, sim.debug.used ? null : sim.seconds, LEVELS.length);
     this.setState('complete');
     this.audio.play('exit');
     if (this.levelIndex === LEVELS.length - 1) {
@@ -347,6 +350,7 @@ export class Game {
     this.audio.applyVolume();
     this.hud.options = { timer: storage.setting('timer'), hints: storage.setting('hints') };
     this.doc.body.classList.toggle('reduced-motion', Boolean(storage.setting('reducedMotion')));
+    this.debug?.setEnabled(Boolean(storage.setting('debug')));
     this.doc.querySelectorAll('.switch[data-setting]').forEach((b) => {
       b.setAttribute('aria-checked', String(Boolean(storage.setting(b.dataset.setting))));
     });
@@ -431,14 +435,38 @@ export class Game {
   }
 
   bindKeyboard() {
+    let typed = [];
     this.doc.addEventListener('keydown', (event) => {
       this.audio.unlock();
+      // segredo > código konami no menu abre todas as fases
+      if (this.state === 'menu') {
+        typed = [...typed, event.code].slice(-KONAMI.length);
+        if (typed.join() === KONAMI.join()) {
+          typed = [];
+          this.storage.unlockAll(LEVELS.length);
+          this.renderLevelList();
+          this.renderMenu();
+          this.audio.play('exit:open');
+          this.toast('Código de fábrica aceite. As cinco fases estão abertas.');
+        }
+      }
       if (!this.screenStack.length) return;
       if (event.code === 'ArrowDown' || event.code === 'ArrowUp') {
         event.preventDefault();
         this.moveFocus(event.code === 'ArrowDown' ? 1 : -1);
       }
     });
+  }
+
+  // aviso curtinho embaixo (segredos e cheats)
+  toast(text) {
+    const el = this.doc.getElementById('toast');
+    el.textContent = text;
+    el.classList.remove('show');
+    void el.offsetWidth;
+    el.classList.add('show');
+    clearTimeout(this.toastTimer);
+    this.toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
   }
 
   // ---- toque ----
