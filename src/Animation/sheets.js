@@ -50,6 +50,10 @@ export const IMAGES = {
   backWall: 'bg-wall.png', // 64×64 repete nos dois eixos
   backFar: 'bg-far.png', // 256×128 repete na horizontal
   logo: 'logo.png',
+  // interface > placa de metal 9-slice faixa de aviso e ícone do objetivo
+  uiPanel: 'ui-panel.png',
+  uiStripe: 'ui-stripe.png',
+  uiObjective: 'ui-objective.png',
 };
 
 export function frameIndex(sheetName, frameName) {
