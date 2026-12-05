@@ -1,5 +1,5 @@
 # deploy roda em todo push pra main
-# testa faz a build e sobe só a dist/ pro pages
+# testa de novo faz a build e sobe só a dist/ pro pages
 # a dev nunca vai pro ar
 name: Deploy Pages
 
@@ -17,6 +17,7 @@ concurrency:
 
 jobs:
   build:
+    name: Testes e build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -26,13 +27,16 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+      - run: npm run check:assets
       - run: npm run build
+      - run: npm run check:build
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
 
   deploy:
+    name: Publicar no Pages
     needs: build
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
@@ -42,6 +46,26 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
+    outputs:
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
         uses: actions/deploy-pages@v5
+
+  fumo:
+    name: Teste de fumo no site publicado
+    needs: deploy
+    runs-on: ubuntu-latest
+    steps:
+      # a página tem que abrir com o título do jogo e o script principal
+      - env:
+          URL: ${{ needs.deploy.outputs.url }}
+        run: |
+          for i in 1 2 3 4 5 6; do
+            html=$(curl -fsSL "$URL") && echo "$html" | grep -q "<title>A Fábrica dos Ecos</title>" && break
+            echo "o Pages ainda não respondeu, nova tentativa em 10 s"; sleep 10
+          done
+          echo "$html" | grep -q "<title>A Fábrica dos Ecos</title>"
+          script=$(echo "$html" | grep -o 'src="./assets/[^"]*\.js"' | head -1 | cut -d'"' -f2)
+          curl -fsS -o /dev/null "${URL%/}/${script#./}"
+          echo "jogo online em $URL" >> "$GITHUB_STEP_SUMMARY"
