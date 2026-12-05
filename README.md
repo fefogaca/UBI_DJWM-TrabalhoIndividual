@@ -6,7 +6,6 @@ Projeto prático individual da unidade curricular de Desenvolvimento de Jogos We
 
 > [!NOTE]
 > **Jogar online:** <https://fefogaca.github.io/UBI_DJWM-TrabalhoIndividual/>
-<!-- ASSUMPTION: o repositório é privado; o GitHub Pages só fica acessível se o plano da conta o permitir ou se o repositório passar a público. -->
 
 <!-- SCREENSHOT: substituir pela captura do menu principal -->
 <!-- <p align="center"><img src="images/screenshots/menu.png" alt="Menu principal" width="720"></p> -->
@@ -29,13 +28,17 @@ npm run build
 
 ## Assets
 
-Todos os elementos do jogo são de autoria própria:
+| Elemento | Autor | Origem e licença |
+| --- | --- | --- |
+| Sprites, cenários, logótipo e placas da interface | Felipe Dourado | Pixel art original, a 16 px por metro, gerada pelo script [`tools/generate-assets.mjs`](tools/generate-assets.mjs). O comando `npm run assets` volta a gerar os PNG em `src/assets/sprites/`. |
+| Ícones dos menus e dos botões | Felipe Dourado | Desenhados em SVG para o jogo ([`index.html`](index.html) e [`src/Scripts/Glyphs.js`](src/Scripts/Glyphs.js)). |
+| Som e música | Felipe Dourado | Sintetizados em tempo real com a Web Audio API ([`src/Scripts/AudioFx.js`](src/Scripts/AudioFx.js)), sem ficheiros de áudio. |
+| Fonte Chakra Petch | Cadson Demak e The Chakra Petch Project Authors | [Google Fonts](https://fonts.google.com/specimen/Chakra+Petch), incluída pelo pacote `@fontsource/chakra-petch`. SIL Open Font License 1.1. |
+| Three.js | three.js authors | [threejs.org](https://threejs.org), licença MIT |
+| Rapier 2D | Dimforge | [rapier.rs](https://rapier.rs), licença Apache-2.0 |
+| Vite | VoidZero e colaboradores do Vite | [vite.dev](https://vite.dev), licença MIT |
 
-- **Imagens**: pixel art original, a 16 px por metro, gerada pelo script [`tools/generate-assets.mjs`](tools/generate-assets.mjs). O comando `npm run assets` volta a gerar os PNG em `src/assets/sprites/`.
-- **Som e música**: sintetizados em tempo real com a Web Audio API ([`src/Scripts/AudioFx.js`](src/Scripts/AudioFx.js)), sem ficheiros de áudio.
-- **Texto**: escrito para o jogo. A interface usa as fontes do sistema, sem fontes externas.
-
-As bibliotecas usadas são o Three.js (licença MIT), o Rapier 2D (Apache-2.0) e o Vite (MIT). Os artigos e a documentação consultados estão em [`referencias.txt`](referencias.txt).
+Os textos do jogo foram escritos para ele. Estes créditos aparecem também no ecrã de Créditos do menu principal. Os artigos e a documentação consultados estão em [`referencias.txt`](referencias.txt).
 
 ## Personagens
 
@@ -70,9 +73,11 @@ Nos menus, o comando usa a cruzeta para escolher, A / cruz para confirmar e B / 
 
 ## Menus e HUD
 
-O menu principal dá acesso à seleção de fases, às instruções e aos créditos. Os créditos indicam o aluno, o ano curricular, o curso, a unidade curricular e o docente responsável. Há ainda o menu de pausa, o ecrã de fase concluída, o ecrã de vitória final e o ecrã de derrota. O volume e o silêncio podem ser mudados no menu principal e na pausa.
+O menu principal dá acesso à seleção de fases, às instruções e aos créditos. Os créditos indicam o aluno, o ano curricular, o curso, a unidade curricular e o docente responsável. Há ainda o menu de pausa, o ecrã de fase concluída, o ecrã de vitória final e o ecrã de derrota. As Definições, abertas no menu principal ou na pausa, têm o som (geral, música e efeitos), o zoom da câmara, o tremor do ecrã, o movimento reduzido, o ecrã inteiro, o cronómetro, as placas de dica e o modo de depuração.
 
-O HUD mostra a energia, a fase, o objetivo do momento, o estado do Eco (a gravar, a reproduzir ou a segurar uma placa) e a tecla de interação quando a Íris está ao pé de alguma coisa.
+Com o modo de depuração ligado aparece um painel durante as fases. Mostra a posição, a velocidade e o estado da Íris, a energia, o Eco, as placas, o guardião e a saída. Permite voar através das paredes, ficar invencível, ver as formas de colisão, abrandar ou acelerar o tempo, ir para a saída, concluir a fase e saltar entre fases. Uma fase concluída com a depuração abre a seguinte mas não conta para o melhor tempo.
+
+O HUD mostra a energia, a fase, o objetivo do momento, o estado do Eco (a gravar, a reproduzir ou a segurar uma placa) e a tecla de interação quando a Íris está ao pé de alguma coisa. Os painéis usam placas de metal rebitadas em pixel art, iguais às máquinas da fábrica.
 
 <!-- SCREENSHOT: HUD em jogo e menu de pausa -->
 <!--
@@ -130,7 +135,10 @@ As fases estão escritas como mapas de carateres em [`src/Levels/`](src/Levels/)
 
 ## Publicação
 
-A build (`npm run build`) gera a pasta `dist/`, que é publicada no GitHub Pages. O desenvolvimento é feito no ramo `dev` e as versões entram em `main`. Cada push para `main` corre os testes, faz a build e publica a `dist/` de forma automática ([`.github/workflows/deploy.yml`](.github/workflows/deploy.yml)).
+A build (`npm run build`) gera a pasta `dist/`, que é publicada no GitHub Pages. O desenvolvimento é feito no ramo `dev` e as versões entram em `main`.
+
+- **CI** ([`ci.yml`](.github/workflows/ci.yml)), em cada push para `dev` e em cada pull request: corre os testes (incluindo o bot que joga as cinco fases), confirma que a pixel art gerada é igual à do repositório e faz a build de produção, que tem de passar o `npm run check:build` (caminhos relativos, sem atalhos de desenvolvimento e dentro do orçamento de tamanho).
+- **Publicação** ([`deploy.yml`](.github/workflows/deploy.yml)), em cada push para `main`: repete as verificações, publica a `dist/` no GitHub Pages e faz um teste de fumo ao site publicado.
 
 ## Autor
 
