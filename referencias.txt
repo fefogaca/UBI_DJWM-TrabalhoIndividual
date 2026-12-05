@@ -1,13 +1,13 @@
-A Fábrica dos Ecos — referências consultadas
+A Fábrica dos Ecos: referências consultadas
 =============================================
 
 Lista das fontes efetivamente consultadas durante o desenvolvimento, por etapa.
 Acrescentar novas entradas à medida que forem usadas.
 
-Etapa 1 — Fundação jogável (sala de teste)
+Etapa 1: Fundação jogável (sala de teste)
 ------------------------------------------
 
-1. Rapier (JavaScript, 2D) — pacote @dimforge/rapier2d-compat 0.21.0 e respetivas
+1. Rapier (JavaScript, 2D): pacote @dimforge/rapier2d-compat 0.21.0 e respetivas
    declarações de tipos (character_controller.d.ts, collider.d.ts, event_queue.d.ts,
    query_pipeline.d.ts, world.d.ts): KinematicCharacterController, ActiveCollisionTypes,
    eventos de colisão de sensores e libertação de memória (free).
@@ -15,12 +15,41 @@ Etapa 1 — Fundação jogável (sala de teste)
    https://github.com/dimforge/rapier.js
    Licença: Apache-2.0
 
-2. GitHub Docs — Configuring a publishing source for your GitHub Pages site
+2. GitHub Docs: Configuring a publishing source for your GitHub Pages site
    (planeamento da publicação no subcaminho do repositório).
    https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site
 
 Bibliotecas usadas (sem consulta adicional de documentação nesta etapa)
 -----------------------------------------------------------------------
 
-- three 0.187.0 — https://threejs.org — Licença: MIT
-- vite 8.4.1 — https://vite.dev — Licença: MIT
+- three 0.187.0, https://threejs.org, licença MIT
+- vite 8.4.1, https://vite.dev, licença MIT
+
+Ferramentas de IA e design
+--------------------------
+
+3. Claude (Anthropic), através do Claude Code. Gerou, sob direção do autor, o script
+   que desenha os sprites, o logótipo e as placas da interface
+   (tools/generate-assets.mjs), os ícones SVG dos menus e o código que sintetiza os
+   sons (src/Scripts/AudioFx.js).
+   https://www.anthropic.com/claude
+
+4. Impeccable (skill de design para agentes de IA). Usada para rever os menus, o HUD
+   e a pausa e detetar padrões visuais genéricos.
+   https://impeccable.style
+
+Fonte
+-----
+
+5. Chakra Petch, de Cadson Demak e The Chakra Petch Project Authors, incluída pelo
+   pacote @fontsource/chakra-petch 5.3.0.
+   https://fonts.google.com/specimen/Chakra+Petch
+   Licença: SIL Open Font License 1.1
+
+Inspiração visual (sem uso de assets destes jogos)
+--------------------------------------------------
+
+6. Portal 2 (Valve, 2011): menu principal com lista alinhada à esquerda sobre o
+   cenário do jogo e dicas curtas ao centro do ecrã.
+7. Duelyst (Counterplay Games, 2016): logótipo em cima à esquerda e menu sobre uma
+   cena ilustrada.
