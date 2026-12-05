@@ -1,11 +1,15 @@
-# ci roda testes e build em todo push pra dev e pr pra main
+# ci roda em todo push pra dev e em pr
+# são três jobs em paralelo
+# testes > física debug e o bot jogando as cinco fases
+# arte > a pixel art gerada tem que bater com a do repo
+# build > build de produção passando nas checagens e salva como artefato
 name: CI
 
 on:
   push:
     branches: [dev]
   pull_request:
-    branches: [main]
+    branches: [main, dev]
 
 permissions:
   contents: read
@@ -15,7 +19,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  test-build:
+  testes:
+    name: Testes e fases jogadas pelo bot
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -24,5 +29,35 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npm test
+      - run: npm test -- --test-reporter=spec
+
+  arte:
+    name: Pixel art reproduzível
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      # quebra se mexeram no gerador e não geraram os png de novo (ou o contrário)
+      - run: npm run check:assets
+
+  build:
+    name: Build de produção
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
       - run: npm run build
+      - run: npm run check:build
+      - uses: actions/upload-artifact@v5
+        with:
+          name: jogo-dist
+          path: dist
+          retention-days: 7
