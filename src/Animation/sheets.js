@@ -54,6 +54,10 @@ export const IMAGES = {
   uiPanel: 'ui-panel.png',
   uiStripe: 'ui-stripe.png',
   uiObjective: 'ui-objective.png',
+  // bandeiras dos idiomas 16×11
+  flagPt: 'flag-pt.png',
+  flagGb: 'flag-gb.png',
+  flagEs: 'flag-es.png',
 };
 
 export function frameIndex(sheetName, frameName) {

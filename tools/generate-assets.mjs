@@ -636,6 +636,40 @@ function drawObjectiveIcon() {
   return c;
 }
 
+// bandeiras 16×11
+function drawFlagPt() {
+  const c = new PixelCanvas(16, 11);
+  c.rect(0, 0, 6, 11, '#1f7a3a');
+  c.rect(6, 0, 10, 11, '#d52b1e');
+  c.circle(6, 5, 3, '#f5c542');
+  c.rect(5, 4, 3, 3, '#d52b1e');
+  c.set(6, 5, '#ffffff');
+  return c;
+}
+
+function drawFlagGb() {
+  const c = new PixelCanvas(16, 11);
+  c.rect(0, 0, 16, 11, '#1d3f8c');
+  c.line(0, 0, 15, 10, '#ffffff', 2);
+  c.line(0, 10, 15, 0, '#ffffff', 2);
+  c.line(0, 0, 15, 10, '#c8102e');
+  c.line(0, 10, 15, 0, '#c8102e');
+  c.rect(6, 0, 4, 11, '#ffffff');
+  c.rect(0, 4, 16, 3, '#ffffff');
+  c.rect(7, 0, 2, 11, '#c8102e');
+  c.rect(0, 5, 16, 1, '#c8102e');
+  return c;
+}
+
+function drawFlagEs() {
+  const c = new PixelCanvas(16, 11);
+  c.rect(0, 0, 16, 11, '#c60b1e');
+  c.rect(0, 3, 16, 5, '#ffc400');
+  c.rect(4, 4, 2, 3, '#ad1519');
+  c.set(4, 4, '#c9952a');
+  return c;
+}
+
 const generated = [];
 
 function sheet(name, drawFrame) {
@@ -685,6 +719,9 @@ drawLogo().save(join(OUT, IMAGES.logo));
 drawPanel().save(join(OUT, IMAGES.uiPanel));
 drawStripe().save(join(OUT, IMAGES.uiStripe));
 drawObjectiveIcon().save(join(OUT, IMAGES.uiObjective));
+drawFlagPt().save(join(OUT, IMAGES.flagPt));
+drawFlagGb().save(join(OUT, IMAGES.flagGb));
+drawFlagEs().save(join(OUT, IMAGES.flagEs));
 
 // favicon com o capacete da íris
 const favicon = new PixelCanvas(32, 32);
