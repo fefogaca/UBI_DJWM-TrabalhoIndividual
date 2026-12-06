@@ -758,3 +758,8 @@ body:not([data-state='playing']) #touch { display: none; }
 
 .credit-link { color: var(--cyan); text-decoration: none; border-bottom: 1px solid rgba(95, 225, 240, 0.4); }
 .credit-link:hover, .credit-link:focus-visible { color: #fff; border-color: #fff; outline: none; }
+
+/* idioma com bandeira e o nome escrito */
+.segmented.language button { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; }
+.flag { width: 24px; height: 16px; image-rendering: pixelated; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5); }
+.language-row { justify-content: flex-start; }
