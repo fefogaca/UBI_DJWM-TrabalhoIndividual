@@ -30,15 +30,18 @@ npm run build
 
 | Elemento | Autor | Origem e licença |
 | --- | --- | --- |
-| Sprites, cenários, logótipo e placas da interface | Gerados com IA (Claude, da Anthropic), sob direção de Felipe Dourado | Pixel art a 16 px por metro, desenhada pelo script [`tools/generate-assets.mjs`](tools/generate-assets.mjs) a partir das paletas e poses definidas para o jogo. O comando `npm run assets` volta a gerar os PNG em `src/assets/sprites/`. |
-| Ícones dos menus e dos botões | Gerados com IA (Claude, da Anthropic), sob direção de Felipe Dourado | Desenhos em SVG feitos para o jogo ([`index.html`](index.html) e [`src/Scripts/Glyphs.js`](src/Scripts/Glyphs.js)). |
-| Som e música | Gerados com IA (Claude, da Anthropic), sob direção de Felipe Dourado | Sintetizados em tempo real com a Web Audio API ([`src/Scripts/AudioFx.js`](src/Scripts/AudioFx.js)), sem ficheiros de áudio. |
+| Sprites, cenários, logótipo e placas da interface | Felipe Dourado, com recurso a IA | Pixel art a 16 px por metro, desenhada pelo script [`tools/generate-assets.mjs`](tools/generate-assets.mjs) a partir das paletas e poses definidas para o jogo. O comando `npm run assets` volta a gerar os PNG em `src/assets/sprites/`. |
+| Ícones dos menus e dos botões | Felipe Dourado, com recurso a IA | Desenhos em SVG feitos para o jogo ([`index.html`](index.html) e [`src/Scripts/Glyphs.js`](src/Scripts/Glyphs.js)). |
+| Som e música | Felipe Dourado, com recurso a IA | Sintetizados em tempo real com a Web Audio API ([`src/Scripts/AudioFx.js`](src/Scripts/AudioFx.js)), sem ficheiros de áudio. |
 | Fonte Chakra Petch | Cadson Demak e The Chakra Petch Project Authors | [Google Fonts](https://fonts.google.com/specimen/Chakra+Petch), incluída pelo pacote `@fontsource/chakra-petch`. SIL Open Font License 1.1. |
 | Three.js | three.js authors | [threejs.org](https://threejs.org), licença MIT |
 | Rapier 2D | Dimforge | [rapier.rs](https://rapier.rs), licença Apache-2.0 |
 | Vite | VoidZero e colaboradores do Vite | [vite.dev](https://vite.dev), licença MIT |
 
-Nenhuma imagem, ícone ou som foi tirado de bancos de assets: tudo foi gerado de propósito para este jogo. Os menus inspiram-se na organização dos menus de Portal 2 e Duelyst, sem usar nada desses jogos. Estes créditos aparecem também no ecrã de Créditos do menu principal. As ferramentas de IA, a documentação e as inspirações usadas estão em [`referencias.txt`](referencias.txt).
+> [!NOTE]
+> Tal como em alguns jogos profissionais, foi utilizada inteligência artificial para gerar o design visual e sonoro (sprites, logótipo, ícones e sons). O conceito, as regras, os níveis e a direção artística são do autor. Nenhuma imagem, ícone ou som foi tirado de bancos de assets.
+
+A ideia do jogo inspira-se no Portal 2 (puzzles com placas, caixas e portas) e os menus seguem a organização dos menus de Portal 2 e Duelyst, sem usar nada desses jogos. Estes créditos aparecem também no ecrã de Créditos do menu principal. A documentação e as inspirações estão em [`referencias.txt`](referencias.txt).
 
 ## Personagens
 
