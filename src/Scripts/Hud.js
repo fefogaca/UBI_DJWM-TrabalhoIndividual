@@ -1,12 +1,14 @@
 import { renderGlyphs, onDeviceChange } from './Glyphs.js';
 
+import { ECHO_MAX_TICKS } from './EchoRecorder.js';
+
 const ECHO_TEXT = {
-  unavailable: 'Sem terminal',
-  none: 'Eco: nenhum',
-  recording: (s) => `A gravar · ${s.seconds.toFixed(1)} s`,
-  replaying: 'Eco: a repetir',
-  waiting: 'Eco: parado',
-  holding: 'Eco: a segurar placa',
+  unavailable: '',
+  none: 'Sem Eco gravado',
+  recording: (s) => `A gravar o Eco · ${s.seconds.toFixed(1)} s`,
+  replaying: 'O Eco repete os teus passos',
+  waiting: 'O Eco parou onde acabaste',
+  holding: 'O Eco segura uma placa',
 };
 
 // atualiza o hud a partir da simulação e só mexe no dom quando muda
@@ -19,6 +21,7 @@ export class Hud {
     this.objective = doc.getElementById('hud-objective');
     this.echo = doc.getElementById('hud-echo');
     this.echoText = doc.getElementById('hud-echo-text');
+    this.echoBar = doc.getElementById('hud-echo-bar');
     this.sign = doc.getElementById('hud-sign');
     this.signText = doc.getElementById('hud-sign-text');
     this.hintsHeldUntil = 0;
@@ -81,6 +84,8 @@ export class Hud {
       this.echo.hidden = mode === 'unavailable';
     });
     this.set('echoText', label, (text) => { this.echoText.textContent = text; });
+    // gravando > a barra diminui com o tempo
+    if (status.mode === 'recording') this.echoBar.style.width = `${(status.seconds / (ECHO_MAX_TICKS / 60)) * 100}%`;
 
     const held = performance.now() < this.hintsHeldUntil;
     const prompt = held ? null : sim.prompt();

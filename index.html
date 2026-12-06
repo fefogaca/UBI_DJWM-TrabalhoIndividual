@@ -19,12 +19,13 @@
           <span id="hud-level-number">Fase 1</span>
           <strong id="hud-level-name">Oficina de Carga</strong>
         </div>
-        <div class="hud-timer plate" id="hud-timer" hidden>0:00</div>
-        <div class="hud-echo plate" id="hud-echo" data-mode="unavailable">
-          <span class="echo-dot"></span><span id="hud-echo-text">Eco</span>
-        </div>
+        <div class="hud-timer" id="hud-timer" hidden>0:00</div>
       </div>
       <div class="hud-objective plate"><span class="objective-icon" aria-hidden="true"></span><span id="hud-objective"></span></div>
+      <div class="hud-echo plate" id="hud-echo" data-mode="unavailable" hidden>
+        <span class="echo-dot" aria-hidden="true"></span><span id="hud-echo-text">Sem Eco gravado</span>
+        <span class="echo-bar" aria-hidden="true"><span id="hud-echo-bar"></span></span>
+      </div>
       <div class="hud-sign plate" id="hud-sign" aria-live="polite"><span class="sign-icon" aria-hidden="true"></span><span id="hud-sign-text"></span></div>
       <div class="hud-prompt plate" id="hud-prompt"></div>
     </div>
@@ -138,7 +139,7 @@
           <div class="credit">
             <h3>Desenvolvimento</h3>
             <p class="credit-name">Felipe Dourado</p>
-            <p>n.º 53394 · felipe.dourado@ubi.pt</p>
+            <p>n.º 53394 · felipe.dourado@ubi.pt<br /><a class="credit-link" href="https://felipe.gg" target="_blank" rel="noopener">felipe.gg</a></p>
           </div>
           <div class="credit">
             <h3>Docente</h3>
