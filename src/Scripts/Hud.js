@@ -1,11 +1,12 @@
 import { renderGlyphs, onDeviceChange } from './Glyphs.js';
+import { t } from './I18n.js';
 
 import { ECHO_MAX_TICKS } from './EchoRecorder.js';
 
 const ECHO_TEXT = {
   unavailable: '',
   none: 'Sem Eco gravado',
-  recording: (s) => `A gravar o Eco · ${s.seconds.toFixed(1)} s`,
+  recording: (s) => t('A gravar o Eco · {s} s', { s: s.seconds.toFixed(1) }),
   replaying: 'O Eco repete os teus passos',
   waiting: 'O Eco parou onde acabaste',
   holding: 'O Eco segura uma placa',
@@ -42,12 +43,19 @@ export class Hud {
   }
 
   showLevel(level, sim) {
-    this.cache = {};
-    this.levelNumber.textContent = `Fase ${level.number} de ${level.total ?? 5}`;
-    this.levelName.textContent = level.name;
+    this.level = level;
+    this.relabel();
     this.energy.replaceChildren(...Array.from({ length: sim.energy }, () => this.doc.createElement('span')));
     this.root.hidden = false;
     this.update(sim);
+  }
+
+  // título da fase no idioma atual e limpa o cache pra reescrever
+  relabel() {
+    this.cache = {};
+    if (!this.level) return;
+    this.levelNumber.textContent = t('Fase {n} de {total}', { n: this.level.number, total: this.level.total ?? 5 });
+    this.levelName.textContent = t(this.level.name);
   }
 
   // segura as dicas enquanto o título tá na tela
@@ -65,9 +73,9 @@ export class Hud {
       this.energy.classList.remove('hit');
       void this.energy.offsetWidth; // reinicia a animação
       this.energy.classList.add('hit');
-      this.energy.setAttribute('aria-label', `Energia ${energy}`);
+      this.energy.setAttribute('aria-label', t('Energia {n}', { n: energy }));
     });
-    this.set('objective', sim.objective(), (text) => {
+    this.set('objective', t(sim.objective()), (text) => {
       this.objective.textContent = text;
       // um destaque rápido no lugar de notificação
       const box = this.objective.parentElement;
@@ -77,7 +85,7 @@ export class Hud {
     });
 
     const status = sim.echoStatus();
-    const label = typeof ECHO_TEXT[status.mode] === 'function' ? ECHO_TEXT[status.mode](status) : ECHO_TEXT[status.mode];
+    const label = typeof ECHO_TEXT[status.mode] === 'function' ? ECHO_TEXT[status.mode](status) : t(ECHO_TEXT[status.mode]);
     this.set('echoMode', status.mode, (mode) => {
       this.echo.dataset.mode = mode;
       // sem terminal na fase não tem o que falar do eco
@@ -88,7 +96,7 @@ export class Hud {
     if (status.mode === 'recording') this.echoBar.style.width = `${(status.seconds / (ECHO_MAX_TICKS / 60)) * 100}%`;
 
     const held = performance.now() < this.hintsHeldUntil;
-    const prompt = held ? null : sim.prompt();
+    const prompt = held ? null : sim.prompt() && t(sim.prompt());
     this.set('prompt', prompt, (text) => {
       this.prompt.classList.toggle('show', Boolean(text));
       // [interact] agarrar a caixa > ícone certo e a ação
@@ -100,7 +108,7 @@ export class Hud {
       this.set('timer', seconds, (t) => { this.timer.textContent = `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; });
     }
     const sign = this.options.hints && !held ? sim.signs.find((s) => s.isNear(sim.player.position)) : null;
-    this.set('sign', sign?.text ?? null, (text) => {
+    this.set('sign', sign ? t(sign.text) : null, (text) => {
       this.sign.classList.toggle('show', Boolean(text));
       if (text) renderGlyphs(this.signText, text, this.doc);
     });

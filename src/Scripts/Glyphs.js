@@ -2,6 +2,8 @@
 // os textos marcam a ação entre colchetes tipo [interact] agarrar a caixa
 // aqui vira o desenho do aparelho usado por último
 
+import { t } from './I18n.js';
+
 const SVG = 'http://www.w3.org/2000/svg';
 
 // desenhos dos botões 24×24
@@ -87,7 +89,7 @@ function icon(doc, name) {
 function glyph(doc, [kind, value, variant]) {
   if (kind === 'key') {
     const key = doc.createElement('kbd');
-    key.textContent = value;
+    key.textContent = t(value);
     return key;
   }
   const el = doc.createElement('span');
@@ -111,7 +113,7 @@ export function renderGlyphs(target, text, doc = document) {
     const group = doc.createElement('span');
     group.className = 'glyphs';
     group.setAttribute('role', 'img');
-    group.setAttribute('aria-label', SPOKEN[part] ?? part);
+    group.setAttribute('aria-label', t(SPOKEN[part] ?? part));
     group.append(...recipe.map((item) => glyph(doc, item)));
     return [group];
   }));

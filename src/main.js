@@ -13,6 +13,7 @@ import { AudioFx } from './Scripts/AudioFx.js';
 import { loadTextures } from './Scripts/Assets.js';
 import { GamepadInput } from './Scripts/Gamepad.js';
 import { DebugPanel } from './Scripts/DebugPanel.js';
+import { t, translateDom } from './Scripts/I18n.js';
 import { LEVELS } from './Levels/index.js';
 import { Game, MenuBackdrop } from './Scenes/Game.js';
 
@@ -58,6 +59,7 @@ async function boot() {
     },
   });
   scenes.context.debug = debug.state;
+  translateDom(document.body); // registra os textos do html antes do jogo mudar
   game = new Game({ scenes, input, hud, audio, storage, loop, debug });
   scenes.change((context) => new MenuBackdrop(context));
   game.show('menu');
@@ -94,6 +96,6 @@ async function boot() {
 }
 
 boot().catch((error) => {
-  document.getElementById('loading-text').textContent = 'Não foi possível iniciar o jogo. Experimenta recarregar a página.';
+  document.getElementById('loading-text').textContent = t('Não foi possível iniciar o jogo. Experimenta recarregar a página.');
   console.error(error);
 });
