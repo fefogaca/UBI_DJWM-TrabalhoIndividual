@@ -222,6 +222,7 @@ export class LevelSimulation {
       this.release();
       const { x, y } = player.position;
       player.teleport(x + input.moveX * FLY_SPEED * dt, y + (input.moveY ?? 0) * FLY_SPEED * dt);
+      player.tickTimers();
       return;
     }
     const grab = player.grab;
