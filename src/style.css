@@ -696,7 +696,7 @@ body:not([data-state='playing']) #touch { display: none; }
 .touch-dpad[data-dir='left'] .dpad-left,
 .touch-dpad[data-dir='right'] .dpad-right { background: rgba(95, 225, 240, 0.35); color: #fff; }
 
-.touch-actions { position: relative; width: 176px; height: 150px; pointer-events: none; }
+.touch-actions { position: relative; width: 180px; height: 92px; pointer-events: none; }
 .touch-actions button,
 .touch-pause {
   position: absolute;
@@ -711,17 +711,18 @@ body:not([data-state='playing']) #touch { display: none; }
   transition: background 90ms, transform 90ms;
 }
 .touch-jump { right: 0; bottom: 0; width: 92px; height: 92px; }
-.touch-interact { left: 0; top: 0; width: 70px; height: 70px; }
+/* a mão fica do lado do pulo na linha de baixo */
+.touch-interact { left: 0; bottom: 4px; width: 76px; height: 76px; }
 .touch-actions button.active { background: rgba(95, 225, 240, 0.45); color: #fff; transform: scale(0.94); }
 .touch-pause { position: fixed; top: max(14px, env(safe-area-inset-top)); right: max(14px, env(safe-area-inset-right)); width: 48px; height: 48px; }
 .touch-pause svg { width: 22px !important; height: 22px !important; }
 /* estado do eco se afasta do botão de pausa */
 [data-device='touch'] .hud-top { padding-right: 60px; }
-/* no toque a dica de ação fica colada no botão da mão e não em cima da íris */
+/* no touch a dica de ação fica embaixo perto do botão */
 [data-device='touch'] .hud-prompt {
   left: auto;
-  right: calc(max(18px, env(safe-area-inset-right)) + 96px);
-  bottom: calc(max(18px, env(safe-area-inset-bottom)) + 160px);
+  right: calc(max(18px, env(safe-area-inset-right)) + 196px);
+  bottom: calc(max(18px, env(safe-area-inset-bottom)) + 22px);
   transform: translateY(10px);
 }
 [data-device='touch'] .hud-prompt.show { transform: none; }
@@ -754,6 +755,20 @@ body:not([data-state='playing']) #touch { display: none; }
   .menu-foot { display: none; }
   .screen { padding: 16px max(20px, 5vw); align-items: flex-start; }
   .panel h2, .screen-title { margin-bottom: 10px; font-size: 24px; }
+  /* no celular deitado o voltar fica sempre visível */
+  .back-link {
+    position: sticky;
+    bottom: max(10px, env(safe-area-inset-bottom));
+    z-index: 1;
+    background: #161b26;
+    color: var(--text);
+    box-shadow: 0 -12px 18px 6px rgba(13, 16, 24, 0.9);
+  }
+  .credit .credit-name { font-size: 17px; }
+  /* debug menor e acima dos controles */
+  .debug { width: 250px; max-height: calc(100dvh - 190px); font-size: 12px; top: calc(max(10px, env(safe-area-inset-top)) + 58px); }
+  .debug-row { min-height: 30px; }
+  .debug .switch { transform: scale(0.85); transform-origin: right center; }
 }
 
 .credit-link { color: var(--cyan); text-decoration: none; border-bottom: 1px solid rgba(95, 225, 240, 0.4); }
@@ -763,3 +778,33 @@ body:not([data-state='playing']) #touch { display: none; }
 .segmented.language button { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; }
 .flag { width: 24px; height: 16px; image-rendering: pixelated; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5); }
 .language-row { justify-content: flex-start; }
+
+/* ---- pedido pra girar ---- */
+.rotate {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 32px;
+  text-align: center;
+  background: #0d1018;
+}
+.rotate svg { width: 88px; height: 88px; fill: none; stroke: var(--cyan); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; animation: rotate-hint 2.4s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
+.rotate p { margin: 8px 0 0; font-size: 20px; font-weight: 700; }
+.rotate span { color: var(--muted); font-size: 15px; max-width: 28ch; }
+@keyframes rotate-hint {
+  0%, 20% { transform: rotate(0deg); }
+  50%, 80% { transform: rotate(-90deg); }
+  100% { transform: rotate(0deg); }
+}
+@media (pointer: coarse) and (orientation: portrait) {
+  .rotate { display: flex; }
+}
+.reduced-motion .rotate svg { animation: none; }
+
+/* no touch o botão de pausa some na pausa */
+[data-device='touch'] .pause-hint { display: none; }

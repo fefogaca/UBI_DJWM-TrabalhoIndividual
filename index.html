@@ -6,6 +6,12 @@
     <meta name="description" content="A Fábrica dos Ecos: jogo de plataformas e puzzles em 2D, feito com Three.js e Rapier." />
     <title>A Fábrica dos Ecos</title>
     <link rel="icon" type="image/png" href="./favicon.png" />
+    <!-- salvo na tela inicial abre em tela cheia e deitado -->
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <meta name="theme-color" content="#0d1018" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <link rel="stylesheet" href="./src/style.css" />
   </head>
   <body>
@@ -31,6 +37,13 @@
     </div>
 
     <div id="toast" class="toast plate" role="status"></div>
+
+    <!-- celular em pé pede pra girar -->
+    <div id="rotate" class="rotate" role="alert">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="22" y="8" width="20" height="36" rx="3"/><path d="M29 39h6"/><path d="M12 50a22 22 0 0 0 34 6"/><path d="M46 50v6h-6"/></svg>
+      <p>Vira o aparelho para a horizontal</p>
+      <span>O jogo precisa do ecrã deitado para se ver bem.</span>
+    </div>
 
     <!-- painel de debug (liga nas definições) -->
     <aside id="debug" class="debug plate" aria-label="Painel de depuração" hidden>
