@@ -382,6 +382,13 @@ export class Game {
     this.scenes.resize(canvas.clientWidth, canvas.clientHeight);
   }
 
+  enterMobileFullscreen() {
+    if (this.doc.fullscreenElement || !this.doc.documentElement.requestFullscreen) return;
+    this.doc.documentElement.requestFullscreen({ navigationUI: 'hide' })
+      .then(() => globalThis.screen?.orientation?.lock?.('landscape'))
+      .catch(() => {});
+  }
+
   toggleFullscreen() {
     if (this.doc.fullscreenElement) this.doc.exitFullscreen?.();
     else this.doc.documentElement.requestFullscreen?.().catch(() => {});
@@ -495,6 +502,12 @@ export class Game {
     if (globalThis.matchMedia?.('(pointer: coarse)').matches) show();
     // um toque também liga o overlay (tablet com teclado por exemplo)
     this.doc.addEventListener('touchstart', show, { passive: true });
+    // no primeiro toque pede tela cheia e tenta travar deitado
+    // no iphone só rola pela tela inicial
+    this.doc.addEventListener('touchend', () => this.enterMobileFullscreen(), { once: true, passive: true });
+    // girou pra vertical no meio da fase então pausa
+    const portrait = globalThis.matchMedia?.('(pointer: coarse) and (orientation: portrait)');
+    portrait?.addEventListener('change', (event) => { if (event.matches) this.pause(); });
 
     // cruzeta num elemento só pra dar pra deslizar o dedo
     const dpad = touch.querySelector('[data-role="dpad"]');
