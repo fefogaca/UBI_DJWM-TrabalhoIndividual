@@ -72,15 +72,15 @@ O jogo tem três personagens, cada uma com as suas animações ([`src/Animation/
 | Pausa | `Esc` ou `P` | Menu / Options | Botão no canto superior direito |
 | Recomeçar a fase | `R` | No menu de pausa | No menu de pausa |
 
-Nos menus, o comando usa a cruzeta para escolher, A / cruz para confirmar e B / círculo para voltar. As dicas no ecrã mostram sempre a tecla ou o botão do aparelho que se está a usar, e o comando vibra quando a Íris leva dano. Durante as fases há placas de aviso com dicas e o objetivo atual está sempre no HUD.
+Nos telemóveis e tablets o jogo pede para rodar o ecrã para a horizontal e, no primeiro toque, passa a ecrã inteiro. A câmara deixa a Íris sempre acima dos botões táteis. Nos menus, o comando usa a cruzeta para escolher, A / cruz para confirmar e B / círculo para voltar. As dicas no ecrã mostram sempre a tecla ou o botão do aparelho que se está a usar, e o comando vibra quando a Íris leva dano. Durante as fases há placas de aviso com dicas e o objetivo atual está sempre no HUD.
 
 ## Menus e HUD
 
-O menu principal dá acesso à seleção de fases, às instruções e aos créditos. Os créditos indicam o aluno, o ano curricular, o curso, a unidade curricular e o docente responsável. Há ainda o menu de pausa, o ecrã de fase concluída, o ecrã de vitória final e o ecrã de derrota. As Definições, abertas no menu principal ou na pausa, têm o som (geral, música e efeitos), o zoom da câmara, o tremor do ecrã, o movimento reduzido, o ecrã inteiro, o cronómetro, as placas de dica e o modo de depuração.
+O menu principal dá acesso à seleção de fases, às instruções e aos créditos. Os créditos indicam o aluno, o ano curricular, o curso, a unidade curricular e o docente responsável. Há ainda o menu de pausa, o ecrã de fase concluída, o ecrã de vitória final e o ecrã de derrota. As Definições, abertas no menu principal ou na pausa, têm o idioma (português de Portugal, inglês do Reino Unido ou espanhol de Espanha), o som (geral, música e efeitos), o zoom da câmara, o tremor do ecrã, o movimento reduzido, o ecrã inteiro, o cronómetro, as placas de dica e o modo de depuração.
 
-Com o modo de depuração ligado aparece um painel durante as fases. Mostra a posição, a velocidade e o estado da Íris, a energia, o Eco, as placas, o guardião e a saída. Permite voar através das paredes, ficar invencível, ver as formas de colisão, abrandar ou acelerar o tempo, ir para a saída, concluir a fase e saltar entre fases. Uma fase concluída com a depuração abre a seguinte mas não conta para o melhor tempo.
+Com o modo de depuração ligado aparece um painel durante as fases, que se pode arrastar pelo título. Mostra a posição, a velocidade e o estado da Íris, a energia, o Eco, as placas, o guardião e a saída. Permite voar através das paredes, ficar invencível, ver as formas de colisão, abrandar ou acelerar o tempo, ir para a saída, concluir a fase e saltar entre fases. Uma fase concluída com a depuração abre a seguinte mas não conta para o melhor tempo.
 
-O HUD mostra a energia, a fase, o objetivo do momento, o estado do Eco (a gravar, a reproduzir ou a segurar uma placa) e a tecla de interação quando a Íris está ao pé de alguma coisa. Os painéis usam placas de metal rebitadas em pixel art, iguais às máquinas da fábrica.
+O HUD mostra a energia, a fase, o objetivo do momento, o estado do Eco por baixo do objetivo (com uma barra do tempo que falta enquanto grava) e a tecla de interação quando a Íris está ao pé de alguma coisa. Os painéis usam placas de metal rebitadas em pixel art, iguais às máquinas da fábrica.
 
 <!-- SCREENSHOT: HUD em jogo e menu de pausa -->
 <!--
