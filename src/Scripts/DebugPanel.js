@@ -23,6 +23,13 @@ export class DebugPanel {
     this.lastText = '';
     this.scene = null;
     this.bind();
+    // no touch começa fechado pra não tapar o jogo
+    if (globalThis.matchMedia?.('(pointer: coarse)').matches) this.toggleCollapsed(true);
+  }
+
+  toggleCollapsed(collapsed = !this.root.classList.contains('collapsed')) {
+    this.root.classList.toggle('collapsed', collapsed);
+    this.doc.getElementById('debug-collapse').setAttribute('aria-expanded', String(!collapsed));
   }
 
   bind() {
@@ -50,10 +57,7 @@ export class DebugPanel {
     this.root.querySelectorAll('[data-debug-action]').forEach((button) => {
       button.addEventListener('click', () => run[button.dataset.debugAction]());
     });
-    this.doc.getElementById('debug-collapse').addEventListener('click', () => {
-      this.root.classList.toggle('collapsed');
-      this.doc.getElementById('debug-collapse').setAttribute('aria-expanded', String(!this.root.classList.contains('collapsed')));
-    });
+    this.doc.getElementById('debug-collapse').addEventListener('click', () => this.toggleCollapsed());
     this.bindDrag();
     // tira o foco do botão senão o espaço do pulo clicava de novo
     this.root.addEventListener('click', (event) => event.target.closest('button')?.blur());
