@@ -6,6 +6,7 @@ import { Background } from '../Prefabs/Background.js';
 const VIEW_HEIGHT = { perto: 10.5, normal: 13, longe: 16 };
 const CAMERA_LERP = 6; // suavidade da câmera
 const SHAKE_TIME = 0.3; // tempo do tremor quando toma dano
+const TOUCH_LIFT = 2.8; // folga embaixo do chão no touch
 
 // cena da fase > desenha a simulação com câmera ortográfica
 // e transforma os eventos em som e hud
@@ -95,7 +96,10 @@ export class LevelScene {
 
   followCamera(dt) {
     const { player } = this.sim;
-    const target = { x: player.position.x + player.facing * 1.5, y: player.position.y + 1.5 };
+    // no touch os botões ficam embaixo então a câmera desce um pouco
+    // pra íris ficar sempre acima da cruzeta
+    const lift = this.context.renderer.domElement.ownerDocument.documentElement.dataset.device === 'touch' ? TOUCH_LIFT : 0;
+    const target = { x: player.position.x + player.facing * 1.5, y: player.position.y + 1.5 - lift };
     const k = 1 - Math.exp(-CAMERA_LERP * dt);
     this.camera.position.x += (target.x - this.camera.position.x) * k;
     this.camera.position.y += (target.y - this.camera.position.y) * k;
@@ -104,7 +108,7 @@ export class LevelScene {
     const halfH = (this.camera.top - this.camera.bottom) / 2;
     const { width, height } = this.sim.parsed;
     this.camera.position.x = halfW * 2 >= width ? width / 2 : Math.min(Math.max(this.camera.position.x, halfW), width - halfW);
-    this.camera.position.y = halfH * 2 >= height ? height / 2 : Math.min(Math.max(this.camera.position.y, halfH), height - halfH);
+    this.camera.position.y = halfH * 2 >= height ? height / 2 - lift : Math.min(Math.max(this.camera.position.y, halfH - lift), height - halfH);
   }
 
   shakeOffset(dt) {
