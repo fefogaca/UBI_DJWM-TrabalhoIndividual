@@ -526,7 +526,8 @@ export class Game {
     };
     dpad.addEventListener('pointerdown', (event) => {
       this.audio.unlock();
-      dpad.setPointerCapture(event.pointerId);
+      // a captura deixa o dedo sair da cruzeta e se falhar funciona igual
+      try { dpad.setPointerCapture(event.pointerId); } catch { /* ponteiro já acabou */ }
       if (this.state === 'playing') steer(event);
     });
     dpad.addEventListener('pointermove', (event) => {

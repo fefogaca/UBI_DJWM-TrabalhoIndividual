@@ -71,7 +71,7 @@ export class DebugPanel {
       if (event.target.closest('button')) return;
       const box = this.root.getBoundingClientRect();
       grab = { dx: event.clientX - box.left, dy: event.clientY - box.top };
-      head.setPointerCapture(event.pointerId);
+      try { head.setPointerCapture(event.pointerId); } catch { /* ponteiro já acabou */ }
       this.root.classList.add('dragging');
     });
     head.addEventListener('pointermove', (event) => {
