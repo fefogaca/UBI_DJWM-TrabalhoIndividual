@@ -42,10 +42,23 @@ Inspiração (sem uso de assets destes jogos)
 5. Duelyst (Counterplay Games, 2016): logótipo em cima à esquerda e menu sobre uma
    cena do jogo.
 
+Documentação das APIs do browser
+--------------------------------
+
+6. MDN Web Docs: Web Audio API (sons sintetizados).
+   https://developer.mozilla.org/docs/Web/API/Web_Audio_API
+7. MDN Web Docs: Gamepad API (comandos de Xbox e PlayStation).
+   https://developer.mozilla.org/docs/Web/API/Gamepad_API
+8. MDN Web Docs: Fullscreen API e Screen Orientation API (ecrã inteiro e horizontal no telemóvel).
+   https://developer.mozilla.org/docs/Web/API/Fullscreen_API
+   https://developer.mozilla.org/docs/Web/API/Screen_Orientation_API
+
 Nota sobre o uso de IA
 ----------------------
 
 Tal como acontece em alguns jogos profissionais, foi utilizada inteligência
 artificial para gerar o design visual e sonoro: os sprites, o logótipo, os ícones,
 as placas da interface e os sons. O conceito, as regras, os níveis e a direção
-artística são do autor.
+artística são do autor. A escolha foi feita por ser a forma mais simples e rápida de
+construir os assets como pretendido; não foi usado nenhum asset pago ou de
+propriedade de terceiros como base.
