@@ -1,0 +1,303 @@
+\documentclass[conference]{IEEEtran}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[portuguese]{babel}
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{url}
+
+\graphicspath{{imagens/}}
+
+\begin{document}
+
+\title{A Fábrica dos Ecos: um jogo de plataformas 2D\\com Three.js e Rapier}
+
+\author{\IEEEauthorblockN{Felipe Dourado (n.º 53394)}
+\IEEEauthorblockA{\textit{Informática Web, Móvel e na Nuvem, 3.º ano} \\
+\textit{Universidade da Beira Interior}\\
+Covilhã, Portugal \\
+felipe.dourado@ubi.pt}
+\and
+\IEEEauthorblockN{Docente: Nuno Filipe Alexandre Carapito}
+\IEEEauthorblockA{\textit{Desenvolvimento de Jogos Web e Móveis, 2026/2027} \\
+\textit{Universidade da Beira Interior}\\
+Covilhã, Portugal \\
+nuno.carapito@ubi.pt}
+}
+
+\maketitle
+
+\begin{abstract}
+Este relatório descreve A Fábrica dos Ecos, o jogo de plataformas 2D que fizemos para o projeto individual de Desenvolvimento de Jogos Web e Móveis. A jogadora controla a Íris, uma operária sozinha numa fábrica parada. As portas e os elevadores só funcionam com peso em cima das placas, e a única ajuda é o Eco, uma gravação de poucos segundos que repete os passos da Íris. O jogo usa Three.js para o desenho e Rapier 2D para a física, tem cinco fases em vez das duas pedidas e corre no browser, no computador, no telemóvel e com comando. Explicamos como cumprimos cada ponto do enunciado, como o código está organizado, como testámos o jogo e o que ainda ficou por melhorar.
+\end{abstract}
+
+\begin{IEEEkeywords}
+jogo de plataformas, Three.js, Rapier, física 2D, jogos para a web
+\end{IEEEkeywords}
+
+\section{Introdução}
+
+O enunciado pedia um jogo de plataformas 2D com dois níveis, cada um com pelo menos um minuto de jogo, um cenário de vitória e outro de derrota. A avaliação divide-se em seis pontos: assets, personagens, jogabilidade e regras, menus e HUD, objetivos e criatividade, e código.
+
+Queríamos um jogo em que saltar bem não chegasse. Daí veio a ideia do Eco. Em vez de haver um segundo jogador, a Íris grava o que faz durante alguns segundos e uma cópia dela repete esses movimentos. Um puzzle que precisaria de duas pessoas passa a ser resolvido por uma só. A ideia inspira-se no Portal 2 \cite{portal2}, onde quase todos os puzzles giram à volta de placas de pressão, caixas e portas.
+
+O jogo está publicado em \url{https://fefogaca.github.io/UBI_DJWM-TrabalhoIndividual/} e o código está em \url{https://github.com/fefogaca/UBI_DJWM-TrabalhoIndividual}.
+
+\begin{figure}[htbp]
+\centerline{\includegraphics[width=\columnwidth]{menu.png}}
+\caption{Menu principal, com o logótipo em cima à esquerda e a fábrica no fundo.}
+\label{fig:menu}
+\end{figure}
+
+\section{O jogo}
+
+\subsection{História e ideia}
+
+A Íris trabalha numa fábrica que ficou sem energia. Para a pôr a funcionar outra vez tem de atravessar cinco secções, da oficina de carga até ao núcleo. Em cada uma há portas, elevadores e bobinas ligados a placas no chão, por fios que se veem no cenário. Uma placa só fica premida enquanto tiver peso em cima: a própria Íris, uma caixa ou um Eco.
+
+O Eco grava-se num terminal. A jogadora carrega uma vez para começar, faz o percurso que quiser e carrega outra vez para parar, ou deixa chegar ao limite de 8 segundos. A partir daí o Eco repete esses passos e fica parado onde a gravação acabou. Se acabou em cima de uma placa, essa placa continua premida enquanto a Íris segue caminho.
+
+\subsection{Regras}
+
+As regras são poucas e aparecem no próprio jogo, nas placas de aviso e no objetivo do HUD:
+\begin{itemize}
+\item cada fase começa com 5 pontos de energia;
+\item o chão eletrificado e os encontrões do guardião tiram um ponto e levam a Íris ao último ponto de controlo;
+\item com a energia a zero, a fase perde-se;
+\item o Eco atravessa paredes e caixas, mas pesa nas placas e o guardião vê-o;
+\item gravar um Eco novo apaga o anterior;
+\item a fase acaba quando a Íris entra na porta de saída aberta.
+\end{itemize}
+
+\subsection{Controlos}
+
+O jogo aceita teclado, comando e ecrã tátil (Tabela~\ref{tab:controlos}). As dicas no ecrã mudam sozinhas para a tecla ou o botão do aparelho que está a ser usado.
+
+\begin{table}[htbp]
+\caption{Controlos}
+\begin{center}
+\begin{tabular}{|l|l|l|}
+\hline
+\textbf{Ação} & \textbf{Teclado} & \textbf{Comando} \\
+\hline
+Andar & A/D ou setas & analógico ou cruzeta \\
+Saltar & Espaço, W ou seta & A / cruz \\
+Interagir & E & X / quadrado \\
+Pausa & Esc ou P & Menu / Options \\
+Recomeçar & R & no menu de pausa \\
+\hline
+\end{tabular}
+\label{tab:controlos}
+\end{center}
+\end{table}
+
+\section{Os pontos do enunciado}
+
+\subsection{Assets}
+
+Todos os sprites, cenários, ícones, o logótipo e os sons foram criados para este jogo. Os assets foram gerados com inteligência artificial. Escolhemos este caminho por ser a forma mais simples e rápida de chegar aos assets que queríamos, todos com o mesmo estilo. Não houve plágio: nenhum asset pago ou de propriedade de outra pessoa serviu de base, e nada foi tirado de bancos de imagens ou de som. O conceito, as regras, as fases e a direção artística são nossos.
+
+A pixel art não está guardada como desenho solto. O script \texttt{tools/generate-assets.mjs} desenha cada sprite a partir de paletas e poses definidas em código e grava os PNG em \texttt{src/assets/sprites/}, a 16 píxeis por metro. Os sons também não são ficheiros: são sintetizados na hora com a Web Audio API \cite{webaudio}.
+
+O único elemento de terceiros que aparece no ecrã é a letra Chakra Petch \cite{chakra}, de Cadson Demak, com a licença SIL Open Font License 1.1. As bibliotecas são o Three.js \cite{three} (MIT), o Rapier 2D \cite{rapier} (Apache-2.0) e o Vite \cite{vite} (MIT). Estão todas creditadas no ecrã de créditos, no README e no ficheiro \texttt{referencias.txt}.
+
+\subsection{Personagens}
+
+O jogo tem três personagens, cada uma com as suas animações (Fig.~\ref{fig:sprites}):
+\begin{itemize}
+\item a \textbf{Íris}, a jogadora, com 9 estados: parada, a correr, a subir, a cair, a empurrar, a segurar uma caixa, ferida, a segurar uma placa e a interagir;
+\item o \textbf{Eco}, que usa as animações da Íris em ciano translúcido e tem um gesto próprio quando fica parado numa placa;
+\item o \textbf{guardião}, o inimigo, que patrulha, dá o alerta, investe, fica atordoado e pode ser desligado.
+\end{itemize}
+
+Os estados vêm das próprias personagens. O ficheiro \texttt{src/Animation/clips.js} liga cada estado a uma lista de frames e a uma velocidade; a corrida, por exemplo, tem 6 frames a 12 por segundo. Quando o estado muda, o animador troca de clip.
+
+\begin{figure}[htbp]
+\centerline{\includegraphics[width=\columnwidth]{sprites.png}}
+\caption{Folhas de sprites da Íris, do Eco e do guardião, ampliadas seis vezes.}
+\label{fig:sprites}
+\end{figure}
+
+\subsection{Jogabilidade e regras}
+
+Queríamos que o jogo se aprendesse sem ler instruções. A primeira fase serve de tutorial e só tem andar, saltar, empurrar caixas, placas e um elevador. O Eco só aparece na segunda fase e o guardião na quarta. Cada mecânica nova surge sozinha antes de se misturar com as outras.
+
+Há três ajudas sempre à vista. O objetivo do momento fica no canto superior esquerdo e muda à medida que a jogadora avança. As placas de aviso, espalhadas pelo cenário, explicam a mecânica nova quando a Íris passa por elas. E quando a Íris está ao pé de algo com que pode interagir, aparece a tecla e a ação, por exemplo agarrar a caixa (Fig.~\ref{fig:eco}).
+
+\begin{figure}[htbp]
+\centerline{\includegraphics[width=\columnwidth]{fase2.png}}
+\caption{Fase 2. O Eco, em ciano, repetiu a gravação e o HUD mostra o estado dele por baixo do objetivo.}
+\label{fig:eco}
+\end{figure}
+
+\subsection{Menus e HUD}
+
+O menu principal (Fig.~\ref{fig:menu}) dá acesso a continuar, escolher fase, como jogar, definições e créditos. Os créditos (Fig.~\ref{fig:creditos}) têm o nome e o número do aluno, o ano curricular, o curso, a unidade curricular e o docente, e ainda a origem da letra, das bibliotecas e dos assets.
+
+\begin{figure}[htbp]
+\centerline{\includegraphics[width=\columnwidth]{creditos.png}}
+\caption{Ecrã de créditos.}
+\label{fig:creditos}
+\end{figure}
+
+Durante o jogo o HUD mostra a energia em cinco baterias, o número e o nome da fase, o objetivo e o estado do Eco. Enquanto se grava, uma barra mostra o tempo que falta. O menu de pausa (Fig.~\ref{fig:pausa}) junta um resumo da fase: tempo, energia, estado do Eco e objetivo.
+
+\begin{figure}[htbp]
+\centerline{\includegraphics[width=\columnwidth]{pausa.png}}
+\caption{Menu de pausa com o resumo da fase.}
+\label{fig:pausa}
+\end{figure}
+
+Há ainda o ecrã de fase concluída, o de vitória no fim da quinta fase e o de derrota quando a energia chega a zero (Fig.~\ref{fig:fim}). As definições ficam guardadas no browser e incluem o idioma, o volume (geral, música e efeitos), o zoom da câmara, o tremor do ecrã, o movimento reduzido, o ecrã inteiro, o cronómetro, as placas de dica e o modo de depuração.
+
+\begin{figure*}[htbp]
+\centerline{\includegraphics[width=0.49\textwidth]{vitoria.png}\hfill\includegraphics[width=0.49\textwidth]{derrota.png}}
+\caption{Ecrã de vitória, à esquerda, e ecrã de derrota, à direita.}
+\label{fig:fim}
+\end{figure*}
+
+\subsection{Objetivos e criatividade}
+
+O enunciado pedia dois níveis e o jogo tem cinco, por ordem de dificuldade (Tabela~\ref{tab:fases} e Fig.~\ref{fig:fases}). O tempo de cada fase foi medido pelo percurso normal, sem atalhos, e todas passam o minuto.
+
+\begin{table}[htbp]
+\caption{As cinco fases}
+\begin{center}
+\begin{tabular}{|c|l|p{3.1cm}|c|}
+\hline
+\textbf{\#} & \textbf{Fase} & \textbf{O que pede} & \textbf{Tempo} \\
+\hline
+1 & Oficina de Carga & andar, saltar, caixas, placas e elevadores & 70 s \\
+2 & Linha de Montagem & Ecos que seguram placas e acertam o tempo & 62 s \\
+3 & Armazém de Peças & torre de duas caixas e portas opostas & 65 s \\
+4 & Torre de Comando & passar o guardião e usar a bobina & 63 s \\
+5 & Núcleo & fechadura de três placas e o Eco como isco & 63 s \\
+\hline
+\end{tabular}
+\label{tab:fases}
+\end{center}
+\end{table}
+
+\begin{figure*}[htbp]
+\centerline{\includegraphics[width=0.32\textwidth]{fase1.png}\hfill\includegraphics[width=0.32\textwidth]{fase3.png}\hfill\includegraphics[width=0.32\textwidth]{fase5.png}}
+\caption{Fase 1 (caixas e placas), fase 3 (torre de caixas) e fase 5 (fechadura de três placas).}
+\label{fig:fases}
+\end{figure*}
+
+A fase de que mais gostamos é a quarta (Fig.~\ref{fig:guardiao}). O guardião não se vence com saltos. A jogadora tem de o fazer investir através de uma bobina ligada, e para a ligar precisa de um Eco a segurar a placa certa. Na quinta fase o Eco serve de isco: o guardião persegue o que vê, seja a Íris ou a cópia dela.
+
+\begin{figure}[htbp]
+\centerline{\includegraphics[width=\columnwidth]{fase4.png}}
+\caption{Fase 4. O guardião patrulha a torre ao lado da bobina.}
+\label{fig:guardiao}
+\end{figure}
+
+\subsection{Código}
+
+O código segue as pastas das fichas práticas:
+\begin{itemize}
+\item \texttt{Scenes/}: o \texttt{Game} (menus, progresso e ecrãs), a \texttt{LevelScene} (o que se vê) e a \texttt{LevelSimulation} (as regras);
+\item \texttt{Scripts/}: física, entrada, comando, som, HUD, carregador de mapas, gravação do Eco, idiomas e depuração;
+\item \texttt{Prefabs/}: Íris, Eco, guardião, caixas, placas, portas, elevadores e bobinas;
+\item \texttt{Animation/}: folhas de sprites, clips e animadores;
+\item \texttt{Levels/}: as cinco fases.
+\end{itemize}
+
+Separámos as regras do desenho de propósito. A \texttt{LevelSimulation} não conhece o Three.js, por isso os testes conseguem jogar uma fase inteira sem browser.
+
+\textbf{Física em passo fixo.} O browser desenha ao ritmo do ecrã, que pode ser 60, 120 ou 144 imagens por segundo. Se a física seguisse esse ritmo, um Eco gravado num ecrã de 144 Hz repetiria os passos de outra maneira num de 60 Hz. Por isso a física e as regras avançam sempre em passos de 1/60 de segundo. A classe \texttt{FixedStepLoop} acumula o tempo real e executa os passos que faltam (versão resumida):
+
+{\small
+\begin{verbatim}
+advance(frameDelta, onStep) {
+  const delta = Math.min(frameDelta, 0.25);
+  this.accumulator += delta;
+  while (this.accumulator >= this.step) {
+    onStep(this.step);
+    this.accumulator -= this.step;
+  }
+}
+\end{verbatim}
+}
+
+\textbf{O Eco.} Com o passo fixo, gravar o Eco ficou simples. A cada passo guardamos a posição e o estado de animação da Íris, e a reprodução devolve os mesmos frames pela mesma ordem. São no máximo 480 frames, ou seja, 8 segundos a 60 por segundo.
+
+\textbf{Fases como mapas de carateres.} Cada fase é escrita com um pequeno construtor de mapas. O \texttt{\#} é parede, o \texttt{\textasciicircum} é chão eletrificado, as letras minúsculas são placas e os dígitos são portas ou elevadores. Um excerto da segunda fase:
+
+{\small
+\begin{verbatim}
+map.put(8, 1, 'T');   // terminal do Eco
+map.put(12, 1, 'a');  // placa a
+map.fill(18, 5, 5, 10);
+map.put(20, 1, '0');  // porta ligada a 'a'
+\end{verbatim}
+}
+
+Mudar um puzzle é mudar uma ou duas linhas. O carregador trata de criar os colliders do Rapier e os sprites de cada peça.
+
+\section{Para além do enunciado}
+
+Algumas coisas não eram pedidas, mas acrescentámo-las porque tornavam o jogo mais fácil de jogar e de testar.
+
+\textbf{Comando e ecrã tátil.} O jogo lê comandos de Xbox e PlayStation pela Gamepad API \cite{gamepad} e vibra quando a Íris leva dano. No telemóvel aparecem botões no ecrã. Com o aparelho na vertical, o jogo pede para o rodar; no primeiro toque tenta passar a ecrã inteiro e fixar a horizontal \cite{fullscreen}. A câmara sobe um pouco para a Íris nunca ficar por baixo dos botões (Fig.~\ref{fig:telemovel}).
+
+\begin{figure}[htbp]
+\centerline{\includegraphics[width=\columnwidth]{telemovel.png}}
+\caption{Fase 1 num telemóvel deitado, com os controlos táteis.}
+\label{fig:telemovel}
+\end{figure}
+
+\textbf{Três idiomas.} O jogo está em português de Portugal, inglês do Reino Unido e espanhol de Espanha. O texto em português serve de chave e as traduções estão numa tabela única, por isso uma frase nova só precisa de mais uma linha.
+
+\textbf{Modo de depuração.} Liga-se nas definições e abre um painel durante as fases (Fig.~\ref{fig:debug}). Mostra a posição e o estado da Íris, as placas e o guardião, e deixa voar através das paredes, ficar invencível, ver as formas de colisão do Rapier, abrandar o tempo e saltar entre fases. Foi a ferramenta que mais usámos para afinar os puzzles. Uma fase acabada com a depuração ligada não conta para o melhor tempo.
+
+\begin{figure}[htbp]
+\centerline{\includegraphics[width=\columnwidth]{depuracao.png}}
+\caption{Painel de depuração com as formas de colisão à vista.}
+\label{fig:debug}
+\end{figure}
+
+\section{Testes}
+
+O projeto tem 32 testes automáticos, que correm com \texttt{npm test}. Os mais importantes são os do bot: um script joga cada uma das cinco fases do início ao fim, só com as entradas que uma pessoa daria (esquerda, direita, saltar e interagir), e confirma que chega à saída e que a fase dura pelo menos 60 segundos. Se uma alteração estragar um puzzle, o teste falha antes de o jogo ser publicado. Os restantes testam a física (gravidade, saltos, colisões com paredes e tetos), o passo fixo, as animações e o modo de depuração.
+
+Os testes correm também no GitHub Actions, e o jogo só é publicado no GitHub Pages \cite{pages} se passarem todos.
+
+À mão, experimentámos os menus e as definições com rato, teclado e toques, no computador, no telemóvel e num tablet.
+
+O jogo foi ainda experimentado por outras pessoas, que o jogaram do início ao fim. Os comentários apontaram sobretudo pequenos problemas de interface no telemóvel.
+
+\section{Limitações e trabalho futuro}
+
+Conhecemos três limitações:
+\begin{itemize}
+\item no telemóvel ainda há detalhes de interface por acertar, sobretudo em ecrãs muito pequenos;
+\item no iPhone o browser não deixa passar a ecrã inteiro nem fixar a horizontal, a não ser que o jogo seja adicionado ao ecrã inicial;
+\item o motor de física vem em WebAssembly dentro do código e pesa perto de 1,5 MB comprimido, o que atrasa um pouco o primeiro carregamento.
+\end{itemize}
+
+Para o futuro gostávamos de rever a interface do telemóvel com mais pessoas, criar fases com dois Ecos ao mesmo tempo e um editor de fases dentro do jogo, aproveitando o formato de mapa de carateres.
+
+\section{Conclusão}
+
+O jogo cumpre os pontos do enunciado. Tem assets próprios com a origem indicada, três personagens animadas, regras explicadas dentro do jogo, menus com créditos completos, um HUD simples e cinco fases com mais de um minuto cada. O código segue as pastas das aulas e é verificado por testes antes de cada publicação.
+
+A lição que mais nos ficou foi o passo fixo. Sem ele, o Eco nunca repetiria os passos da Íris da mesma forma e a ideia central do jogo não funcionaria.
+
+\begin{thebibliography}{00}
+\bibitem{portal2} Valve Corporation, \textit{Portal 2}, 2011. [Videojogo].
+\bibitem{three} three.js authors, ``three.js documentation.'' [Online]. Disponível: https://threejs.org/docs/
+\bibitem{rapier} Dimforge, ``Rapier: JavaScript getting started.'' [Online]. Disponível: https://rapier.rs/docs/user\_guides/javascript/getting\_started\_js
+\bibitem{vite} VoidZero e colaboradores do Vite, ``Vite.'' [Online]. Disponível: https://vite.dev
+\bibitem{chakra} Cadson Demak e The Chakra Petch Project Authors, ``Chakra Petch,'' Google Fonts, SIL Open Font License 1.1. [Online]. Disponível: https://fonts.google.com/specimen/Chakra+Petch
+\bibitem{webaudio} MDN Web Docs, ``Web Audio API.'' [Online]. Disponível: https://developer.mozilla.org/docs/Web/API/Web\_Audio\_API
+\bibitem{gamepad} MDN Web Docs, ``Gamepad API.'' [Online]. Disponível: https://developer.mozilla.org/docs/Web/API/Gamepad\_API
+\bibitem{fullscreen} MDN Web Docs, ``Fullscreen API.'' [Online]. Disponível: https://developer.mozilla.org/docs/Web/API/Fullscreen\_API
+\bibitem{pages} GitHub Docs, ``Configuring a publishing source for your GitHub Pages site.'' [Online]. Disponível: https://docs.github.com/en/pages
+\end{thebibliography}
+
+\end{document}
