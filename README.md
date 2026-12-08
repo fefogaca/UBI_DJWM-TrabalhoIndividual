@@ -7,8 +7,7 @@ Projeto prático individual da unidade curricular de Desenvolvimento de Jogos We
 > [!NOTE]
 > **Jogar online:** <https://fefogaca.github.io/UBI_DJWM-TrabalhoIndividual/>
 
-<!-- SCREENSHOT: substituir pela captura do menu principal -->
-<!-- <p align="center"><img src="images/screenshots/menu.png" alt="Menu principal" width="720"></p> -->
+<p align="center"><img src="images/screenshots/menu.png" alt="Menu principal" width="720"></p>
 
 ## Como correr o projeto
 
@@ -51,8 +50,7 @@ O jogo tem três personagens, cada uma com as suas animações ([`src/Animation/
 - **Eco**, a cópia gravada da Íris: repete os movimentos dela com as mesmas animações, em ciano translúcido, e tem um gesto próprio quando fica em cima de uma placa.
 - **Guardião**, o inimigo: andar, alerta, investida, atordoado e desligado.
 
-<!-- SCREENSHOT: Íris, Eco e guardião na mesma cena -->
-<!-- <p align="center"><img src="images/screenshots/personagens.png" alt="Íris, Eco e guardião" width="720"></p> -->
+<p align="center"><img src="images/screenshots/sprites.png" alt="Folhas de sprites da Íris, do Eco e do guardião" width="720"></p>
 
 ## Jogabilidade e regras
 
@@ -82,12 +80,11 @@ Com o modo de depuração ligado aparece um painel durante as fases, que se pode
 
 O HUD mostra a energia, a fase, o objetivo do momento, o estado do Eco por baixo do objetivo (com uma barra do tempo que falta enquanto grava) e a tecla de interação quando a Íris está ao pé de alguma coisa. Os painéis usam placas de metal rebitadas em pixel art, iguais às máquinas da fábrica.
 
-<!-- SCREENSHOT: HUD em jogo e menu de pausa -->
-<!--
 | HUD | Pausa |
 | --- | --- |
-| <img src="images/screenshots/hud.png" width="380"> | <img src="images/screenshots/pausa.png" width="380"> |
--->
+| <img src="images/screenshots/fase2.png" alt="HUD com o Eco" width="380"> | <img src="images/screenshots/pausa.png" alt="Menu de pausa" width="380"> |
+| **Créditos** | **Depuração** |
+| <img src="images/screenshots/creditos.png" alt="Créditos" width="380"> | <img src="images/screenshots/depuracao.png" alt="Painel de depuração" width="380"> |
 
 ## Objetivos e níveis
 
@@ -101,14 +98,11 @@ O enunciado pede dois níveis; o jogo tem cinco, por ordem de dificuldade. A pri
 | 4 | **Torre de Comando** | Passar o guardião sem ser visto e fazê-lo investir através da bobina | ~63 s |
 | 5 | **Núcleo** | Abrir uma fechadura de três placas com uma só caixa e usar o Eco como isco para o guardião | ~63 s |
 
-<!-- SCREENSHOT: uma captura por fase -->
-<!--
 | Oficina de Carga | Linha de Montagem | Armazém de Peças |
 | --- | --- | --- |
 | <img src="images/screenshots/fase1.png" width="260"> | <img src="images/screenshots/fase2.png" width="260"> | <img src="images/screenshots/fase3.png" width="260"> |
-| **Torre de Comando** | **Núcleo** | |
-| <img src="images/screenshots/fase4.png" width="260"> | <img src="images/screenshots/fase5.png" width="260"> | |
--->
+| **Torre de Comando** | **Núcleo** | **No telemóvel** |
+| <img src="images/screenshots/fase4.png" width="260"> | <img src="images/screenshots/fase5.png" width="260"> | <img src="images/screenshots/telemovel.png" width="260"> |
 
 ## Código
 
@@ -129,7 +123,8 @@ O código segue as pastas usadas nas fichas práticas:
 ├── tests/                     # testes automáticos (física e percurso completo de cada fase)
 ├── tools/                     # gerador da pixel art
 ├── public/                    # favicon
-├── Relatório/                 # relatório em LaTeX
+├── Relatório/                 # relatório em LaTeX (modelo IEEE) e PDF
+├── Apresentação/              # slides em LaTeX (Beamer) e PDF
 ├── images/                    # banner da UBI e capturas de ecrã
 └── referencias.txt            # fontes consultadas
 ```
