@@ -1,21 +1,33 @@
-# Dependências e build
 node_modules/
 dist/
-
-# Sistema e ferramentas locais
 .DS_Store
 .maestri/
 
-# Material de apoio local (não faz parte da entrega no repositório)
 Anexos/
 Enunciado*.pdf
 *.zip
 
-# Artefactos da compilação LaTeX
-Relatório/*.aux
-Relatório/*.log
-Relatório/*.out
-Relatório/*.toc
-Relatório/*.fls
-Relatório/*.fdb_latexmk
-Relatório/*.synctex.gz
+PROMPT.md
+Plano.md
+Plano.pdf
+planos.md
+NOTES.md
+falas.md
+*-falas.md
+
+*.aux
+*.log
+*.out
+*.toc
+*.nav
+*.snm
+*.vrb
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+*.bbl
+*.bcf
+*.blg
+*.run.xml
+_minted-*/
+*.pyg
