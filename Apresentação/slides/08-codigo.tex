@@ -1,0 +1,28 @@
+\begin{frame}[fragile]{Código}
+  \begin{columns}[T]
+    \column{0.45\textwidth}
+      \textbf{\faProjectDiagram\ Pastas}
+      \begin{itemize}
+        \footnotesize
+        \item \texttt{Scenes/} menus, vista e regras
+        \item \texttt{Scripts/} física, entrada, som, Eco
+        \item \texttt{Prefabs/} Íris, caixas, portas
+        \item \texttt{Animation/} sprites e clips
+        \item \texttt{Levels/} as cinco fases
+      \end{itemize}
+
+    \column{0.55\textwidth}
+      \begin{block}{Física em passo fixo}
+        \footnotesize
+        Sempre 60 passos por segundo, seja qual for o ecrã. Sem isto o Eco não repetia os passos igual.
+      \end{block}
+
+      \vspace{0.15cm}
+      \textbf{\faCode\ Fase como mapa}
+\begin{verbatim}
+map.put(8, 1, 'T');  // terminal
+map.put(12, 1, 'a'); // placa a
+map.put(20, 1, '0'); // porta
+\end{verbatim}
+  \end{columns}
+\end{frame}

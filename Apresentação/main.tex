@@ -1,0 +1,53 @@
+% Compila com `latexmk -pdf main.tex`.
+
+\documentclass[10pt, aspectratio=169]{beamer}
+
+% --- Tema e cores ----------------------------------------------------------
+\usetheme{metropolis}
+\usepackage{appendixnumberbeamer}
+
+% Identidade cromática e tipográfica
+\input{config/tema.tex}
+
+% --- Pacotes ---------------------------------------------------------------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[portuguese]{babel}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{fontawesome5}
+\usepackage{tikz}
+\usepackage{amsmath}
+\usetikzlibrary{positioning}
+
+\graphicspath{{imagens/}}
+
+% Mostra um rectângulo com a descrição se a imagem não existir.
+\newcommand{\safegraphics}[3][height=0.6\textheight, keepaspectratio]{%
+  \IfFileExists{#2}{\includegraphics[#1]{#2}}%
+  {\fbox{\parbox{0.6\textwidth}{\centering\itshape\small
+    Imagem em falta: \texttt{\detokenize{#2}}\\[2pt]\normalfont #3}}}%
+}
+
+% --- Identidade da apresentação --------------------------------------------
+\input{config/identidade.tex}
+
+% =============================================================================
+\begin{document}
+
+\include{slides/01-titulo}
+\include{slides/02-objetivos}
+\include{slides/03-requisitos}
+\include{slides/04-jogo}
+\include{slides/05-personagens}
+\include{slides/06-fases}
+\include{slides/07-menus-hud}
+\include{slides/08-codigo}
+\include{slides/09-extras}
+\include{slides/10-demo}
+\include{slides/11-testes}
+\include{slides/12-analise-critica}
+\include{slides/13-conclusoes}
+\include{slides/14-obrigado}
+
+\end{document}
